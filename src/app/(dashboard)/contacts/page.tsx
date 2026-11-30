@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import type { Contact, Tag, ContactTag } from '@/types';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -375,7 +376,8 @@ export default function ContactsPage() {
             canAct={canEdit}
             gateReason={tGate('reasons.addOrImportContacts')}
             onClick={openAddForm}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground"
+            // Phones get the expanding FAB instead (see bottom of page).
+            className="hidden bg-primary text-primary-foreground hover:bg-primary/90 lg:inline-flex"
           >
             <Plus className="size-4" />
             {t('addContactBtn')}
@@ -770,6 +772,14 @@ export default function ContactsPage() {
       )}
 
       {/* Delete Confirmation */}
+      {/* Phones: expanding FAB for Add contact (Button Lab #14). */}
+      {canEdit ? (
+        <button type="button" className="fab" onClick={openAddForm} aria-label={t('addContactBtn')}>
+          <Plus className="size-6 shrink-0" />
+          <span className="fab-label">{t('addContactBtn')}</span>
+        </button>
+      ) : null}
+
       <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
         <DialogContent className="bg-popover border-border text-popover-foreground sm:max-w-sm">
           <DialogHeader>
@@ -786,14 +796,15 @@ export default function ContactsPage() {
             >
               {t('cancel')}
             </Button>
-            <Button
+            <HoldButton
               variant="destructive"
-              onClick={handleDelete}
+              onConfirm={handleDelete}
               disabled={deleting}
+              hint="Hold to delete"
             >
               {deleting && <Loader2 className="size-4 animate-spin" />}
               {t('deleteBtn')}
-            </Button>
+            </HoldButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -817,14 +828,15 @@ export default function ContactsPage() {
             >
               {t('cancel')}
             </Button>
-            <Button
+            <HoldButton
               variant="destructive"
-              onClick={handleBulkDelete}
+              onConfirm={handleBulkDelete}
               disabled={deleting}
+              hint="Hold to delete"
             >
               {deleting && <Loader2 className="size-4 animate-spin" />}
               {t('deleteBtn')}
-            </Button>
+            </HoldButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

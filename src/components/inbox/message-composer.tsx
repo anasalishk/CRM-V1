@@ -719,7 +719,11 @@ export function MessageComposer({
             gateReason={tGate("reasons.sendMessages")}
             disabled={drafting}
             title={readOnly ? undefined : t("draftWithAI")}
-            className="h-9 w-9 shrink-0 p-0 text-muted-foreground hover:text-primary"
+            aria-label={t("draftWithAI")}
+            className={cn(
+              "h-9 w-9 shrink-0 rounded-full p-0",
+              readOnly ? "text-muted-foreground" : "btn-ai",
+            )}
             onClick={handleDraft}
           >
             {drafting ? (
@@ -759,9 +763,15 @@ export function MessageComposer({
             gateReason={tGate("reasons.sendMessages")}
             disabled={!text.trim() || sessionExpired || sending}
             onClick={handleSend}
-            className="h-9 w-9 shrink-0 bg-primary p-0 hover:bg-primary/90 disabled:opacity-40"
+            aria-label={t("send")}
+            title={`${t("send")} (Enter)`}
+            className="btn-ink h-9 w-9 shrink-0 gap-2 p-0 disabled:opacity-40 sm:w-auto sm:px-3.5"
           >
             <Send className="h-4 w-4" />
+            <span className="hidden sm:inline">{t("send")}</span>
+            <kbd className="hidden sm:inline" aria-hidden>
+              ↵
+            </kbd>
           </GatedButton>
         </div>
       )}

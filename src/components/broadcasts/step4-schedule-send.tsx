@@ -175,7 +175,13 @@ export function Step4ScheduleSend({
             }
           >
             <Send className="h-4 w-4" />
-            {t('scheduleSend.sendNow')}
+            {/* Text roll (Button Lab P4): hover reveals the reach. */}
+            <span className="roll">
+              <span>{t('scheduleSend.sendNow')}</span>
+              <span aria-hidden>
+                {t('scheduleSend.sendNow')} · {estimatedReach.toLocaleString()} →
+              </span>
+            </span>
           </DialogTrigger>
           <DialogContent className="border-border bg-popover sm:max-w-md">
             <DialogHeader>

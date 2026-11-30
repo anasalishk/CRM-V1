@@ -152,6 +152,19 @@ const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string 
 const DOODLE_BG_CLASSES =
   "bg-background bg-[image:var(--inbox-doodle)] bg-repeat";
 
+const AVATAR_COLORS = ["#1a56db", "#f97316", "#10b981", "#a78bfa", "#ffb020", "#f25f5c"];
+
+function avatarColor(id: string): string {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
+}
+
 export function MessageThread({
   conversation,
   contact,
@@ -983,9 +996,12 @@ export function MessageThread({
               disabled={isRefreshing}
               aria-label={t("refreshConversation")}
               title={t("refresh")}
-              className={cn(
-                "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60",
-              )}
+              onPointerMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--gx", `${e.clientX - r.left}px`);
+                e.currentTarget.style.setProperty("--gy", `${e.clientY - r.top}px`);
+              }}
+              className="btn-glass inline-flex h-7 w-7 items-center justify-center rounded-full disabled:opacity-60"
             >
               <RefreshCw
                 className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")}
@@ -1021,12 +1037,26 @@ export function MessageThread({
           {/* Assign dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
+              aria-label={assignLabel}
               className={cn(
-                "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
+                "assign-stack inline-flex items-center justify-center h-7 gap-1.5 pl-1 pr-2 text-xs rounded-full hover:bg-muted",
                 assignedAgentId ? "text-primary" : "text-muted-foreground"
               )}
             >
-              <UserPlus className="h-3 w-3" />
+              {/* Avatar stack (Button Lab #26): assignee + dashed "add". */}
+              <span className="flex items-center" aria-hidden>
+                {assignedAgentId ? (
+                  <span
+                    className="av"
+                    style={{ background: avatarColor(assignedAgentId) }}
+                  >
+                    {initials(currentAssignee?.full_name ?? assignLabel)}
+                  </span>
+                ) : null}
+                <span className="av av-add">
+                  <UserPlus className="h-2.5 w-2.5" />
+                </span>
+              </span>
               <span className="hidden sm:inline">{assignLabel}</span>
               <ChevronDown className="h-3 w-3" />
             </DropdownMenuTrigger>

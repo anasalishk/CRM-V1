@@ -192,7 +192,7 @@ export default function BroadcastsPage() {
           canAct={canCreate}
           gateReason={tGate('reasons.createBroadcasts')}
           onClick={() => router.push('/broadcasts/new')}
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
+          className="btn-living h-10 rounded-xl px-4 font-semibold"
         >
           <Plus className="h-4 w-4" />
           {t('newBroadcast')}

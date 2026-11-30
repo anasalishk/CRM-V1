@@ -13,6 +13,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { InlineConfirm } from '@/components/ui/inline-confirm';
 import { Input } from '@/components/ui/input';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -151,13 +152,6 @@ export function CustomFieldsPanel() {
   }
 
   async function handleDelete(field: CustomField) {
-    if (
-      !window.confirm(
-        t('deleteConfirm', { name: field.field_name })
-      )
-    ) {
-      return;
-    }
     setBusyId(field.id);
     const { error } = await supabase
       .from('custom_fields')
@@ -269,11 +263,14 @@ function FieldRow({
         aria-label={t('renameAria', { name: field.field_name })}
         className="focus:border-primary h-8 border-transparent bg-transparent text-foreground hover:border-border"
       />
-      <Button
+      <InlineConfirm
+        onConfirm={() => onDelete(field)}
+        trigger={(open) => (
+          <Button
         variant="ghost"
         size="icon-sm"
         disabled={busy}
-        onClick={() => onDelete(field)}
+        onClick={open}
         title={t('deleteTitle')}
         className="shrink-0 text-muted-foreground hover:text-red-400"
       >
@@ -283,6 +280,8 @@ function FieldRow({
           <Trash2 className="size-4" />
         )}
       </Button>
+        )}
+      />
     </li>
   );
 }

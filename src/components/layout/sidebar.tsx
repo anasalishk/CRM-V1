@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useTotalUnread } from "@/hooks/use-total-unread";
@@ -120,6 +120,15 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   const { profile, profileLoading, account, accountRole, signOut } = useAuth();
   const totalUnread = useTotalUnread();
   const unreadNotifications = useUnreadNotifications();
+  // Bell wiggle (Button Lab #17): ring the bell and pop the badge each
+  // time the unread count goes up. Remounting via `key` restarts the
+  // CSS animation.
+  const [bellRing, setBellRing] = useState(0);
+  const prevUnread = useRef(unreadNotifications);
+  useEffect(() => {
+    if (unreadNotifications > prevUnread.current) setBellRing((n) => n + 1);
+    prevUnread.current = unreadNotifications;
+  }, [unreadNotifications]);
   // Only surface the account-name strip when it actually carries
   // information. A solo user's personal account is named after them
   // (the 017 signup trigger seeds it from `full_name`), so showing it
@@ -235,7 +244,13 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                         : "text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
-                    <item.icon className="h-4 w-4" />
+                    <item.icon
+                      key={item.href === "/notifications" ? `bell-${bellRing}` : undefined}
+                      className={cn(
+                        "h-4 w-4",
+                        item.href === "/notifications" && bellRing > 0 && "bell-ring",
+                      )}
+                    />
                     <span className="flex-1">{t(item.labelKey as string)}</span>
                     {item.beta && (
                       <span
@@ -256,8 +271,9 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                     )}
                     {showNotificationBadge && (
                       <span
+                        key={`badge-${bellRing}`}
                         aria-label={t("unreadNotifications", { count: unreadNotifications })}
-                        className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
+                        className="badge-pop flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
                       >
                         {unreadNotifications > 9 ? "9+" : unreadNotifications}
                       </span>
