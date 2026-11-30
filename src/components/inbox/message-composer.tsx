@@ -549,7 +549,7 @@ export function MessageComposer({
   // ---- Render --------------------------------------------------------
 
   return (
-    <div className="border-t border-border bg-card p-3">
+    <div className="border-t border-border bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       {replyTo && (
         <div className="mb-2">
           <ReplyQuote
@@ -635,7 +635,7 @@ export function MessageComposer({
           <Button
             size="sm"
             onClick={stopRecording}
-            className="h-9 w-9 shrink-0 bg-primary p-0 hover:bg-primary/90"
+            className="h-9 w-9 shrink-0 max-sm:size-10 bg-primary p-0 hover:bg-primary/90"
             title={t("stopAndAttach")}
           >
             <Square className="h-4 w-4" />
@@ -655,7 +655,7 @@ export function MessageComposer({
                     ? undefined
                     : t("attachMedia")
               }
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md p-0 text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex"
+              className="hidden h-9 w-9 shrink-0 max-sm:size-10 items-center justify-center rounded-md p-0 text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex"
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -695,7 +695,7 @@ export function MessageComposer({
                     ? undefined
                     : t("moreActions")
               }
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md p-0 text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-9 w-9 shrink-0 max-sm:size-10 items-center justify-center rounded-md p-0 text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin sm:hidden" />
@@ -762,7 +762,7 @@ export function MessageComposer({
             canAct={!readOnly}
             gateReason={tGate("reasons.sendMessages")}
             title={readOnly ? undefined : t("sendTemplate")}
-            className="hidden h-9 w-9 shrink-0 p-0 text-muted-foreground hover:text-foreground sm:inline-flex"
+            className="hidden h-9 w-9 shrink-0 max-sm:size-10 p-0 text-muted-foreground hover:text-foreground sm:inline-flex"
             onClick={onOpenTemplates}
           >
             <LayoutTemplate className="h-4 w-4" />
@@ -777,7 +777,7 @@ export function MessageComposer({
             title={readOnly ? undefined : t("draftWithAI")}
             aria-label={t("draftWithAI")}
             className={cn(
-              "h-9 w-9 shrink-0 rounded-full p-0",
+              "h-9 w-9 shrink-0 max-sm:size-10 rounded-full p-0",
               readOnly ? "text-muted-foreground" : "btn-ai",
             )}
             onClick={handleDraft}
@@ -824,7 +824,7 @@ export function MessageComposer({
             onClick={handleSend}
             aria-label={t("send")}
             title={`${t("send")} (Enter)`}
-            className="btn-ink h-9 w-9 shrink-0 gap-2 p-0 disabled:opacity-40 2xl:w-auto 2xl:px-3.5"
+            className="btn-ink h-9 w-9 shrink-0 max-sm:size-10 gap-2 p-0 disabled:opacity-40 2xl:w-auto 2xl:px-3.5"
           >
             <Send className="h-4 w-4" />
             <span className="hidden 2xl:inline">{t("send")}</span>
@@ -969,7 +969,7 @@ function MediaDraftPreview({
           disabled={busy}
           onClick={onSend}
           className={cn(
-            "h-9 w-9 shrink-0 bg-primary p-0 hover:bg-primary/90 disabled:opacity-40",
+            "h-9 w-9 shrink-0 max-sm:size-10 bg-primary p-0 hover:bg-primary/90 disabled:opacity-40",
             draft.kind === "audio" && "ml-auto",
           )}
         >

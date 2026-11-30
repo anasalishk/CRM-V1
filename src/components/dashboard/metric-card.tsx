@@ -23,18 +23,18 @@ interface MetricCardProps {
 
 export function MetricCard({ title, value, icon: Icon, delta, subtitle }: MetricCardProps) {
   return (
-    <div data-slot="card" className="rounded-2xl border border-border bg-card p-5">
-      <div className="flex items-start justify-between">
-        <p className="text-sm font-medium text-muted-foreground">{title}</p>
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
-          <Icon className="h-4 w-4" />
+    <div data-slot="card" className="min-w-0 rounded-2xl border border-border bg-card p-3.5 sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs leading-snug font-medium text-muted-foreground sm:text-sm">{title}</p>
+        <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary sm:size-9 sm:rounded-xl">
+          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </div>
       </div>
-      <p className="mt-3 text-[28px] leading-none font-semibold tracking-tight tabular-nums text-foreground">
+      <p className="mt-2 truncate text-[22px] leading-none font-semibold tracking-tight tabular-nums text-foreground sm:mt-3 sm:text-[28px]">
         {value}
       </p>
       {delta ? <DeltaRow sign={delta.sign} label={delta.label} /> : subtitle ? (
-        <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+        <p className="mt-2 text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
       ) : null}
     </div>
   )
@@ -49,8 +49,8 @@ function DeltaRow({ sign, label }: { sign: number; label: string }) {
       : 'text-muted-foreground'
   const Arrow = sign > 0 ? ArrowUp : sign < 0 ? ArrowDown : Minus
   return (
-    <div className={cn('mt-2 flex items-center gap-1 text-sm', tone)}>
-      <Arrow className="h-4 w-4" aria-hidden />
+    <div className={cn('mt-2 flex items-start gap-1 text-xs leading-snug sm:text-sm', tone)}>
+      <Arrow className="mt-px h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden />
       <span className="tabular-nums">{label}</span>
     </div>
   )

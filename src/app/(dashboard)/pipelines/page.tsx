@@ -483,6 +483,9 @@ export default function PipelinesPage() {
         />
       )}
 
+      {/* Keeps the last row clear of the FAB on phones. */}
+      <div aria-hidden className="h-20 lg:hidden" />
+
       {/* Phones: expanding FAB for New deal (Button Lab #14). */}
       {canCreateDeals && selectedPipelineId && stages.length > 0 ? (
         <button

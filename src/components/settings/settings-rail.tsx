@@ -51,7 +51,10 @@ export function SettingsRail({
       aria-label={t('sectionsNav')}
       className={cn(
         'flex gap-1 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-        'border-b border-border',
+        // Phones: edge-to-edge pill strip whose right edge fades out, so
+        // it is obvious more sections scroll in from the side.
+        'max-sm:-mx-4 max-sm:px-4 max-lg:gap-2 max-lg:[mask-image:linear-gradient(to_right,black_82%,transparent)]',
+        'lg:border-b lg:border-border',
         'lg:sticky lg:top-0 lg:flex-col lg:overflow-visible lg:border-b-0 lg:pb-0',
       )}
     >
@@ -82,10 +85,11 @@ export function SettingsRail({
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
                     'flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium whitespace-nowrap transition-colors',
+                    'max-lg:h-10 max-lg:rounded-full max-lg:border max-lg:border-border max-lg:px-4',
                     'lg:w-full',
                     isActive
-                      ? 'bg-primary-soft text-primary'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      ? 'bg-primary-soft text-primary max-lg:border-primary/30'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground max-lg:bg-card',
                   )}
                 >
                   <Icon className="size-4 shrink-0" />

@@ -907,7 +907,7 @@ export function MessageThread({
     <div className={cn("flex min-w-0 flex-1 flex-col", DOODLE_BG_CLASSES)}>
       {/* Header — solid card surface sits on top of the doodle so the
           name/avatar/dropdowns stay legible. */}
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-3 sm:px-4">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-3 sm:px-4 max-lg:pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {/* Back-to-list button — mobile only. Hidden on lg+ where the
               conversation list is always visible next to the thread. */}
@@ -916,7 +916,7 @@ export function MessageThread({
               type="button"
               onClick={onBack}
               aria-label={t("backToConversations")}
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
+              className="-ml-1 flex size-10 flex-shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
@@ -992,7 +992,7 @@ export function MessageThread({
                 e.currentTarget.style.setProperty("--gx", `${e.clientX - r.left}px`);
                 e.currentTarget.style.setProperty("--gy", `${e.clientY - r.top}px`);
               }}
-              className="btn-glass inline-flex h-7 w-7 items-center justify-center rounded-full disabled:opacity-60"
+              className="btn-glass inline-flex h-7 w-7 items-center justify-center rounded-full disabled:opacity-60 max-lg:size-10"
             >
               <RefreshCw
                 className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")}
@@ -1003,7 +1003,7 @@ export function MessageThread({
           {/* Status dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(
-                  "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
+                  "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted max-lg:h-10",
                   currentStatus?.color ?? "text-muted-foreground"
                 )}>
                 {currentStatus ? t(`status${currentStatus.label}`) : t("status")}
@@ -1030,7 +1030,7 @@ export function MessageThread({
             <DropdownMenuTrigger
               aria-label={assignLabel}
               className={cn(
-                "assign-stack inline-flex items-center justify-center h-7 gap-1.5 pl-1 pr-2 text-xs rounded-full hover:bg-muted",
+                "assign-stack inline-flex items-center justify-center h-7 gap-1.5 pl-1 pr-2 text-xs rounded-full hover:bg-muted max-lg:h-10",
                 assignedAgentId ? "text-primary" : "text-muted-foreground"
               )}
             >

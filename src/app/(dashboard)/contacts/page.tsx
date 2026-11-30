@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import type { Contact, Tag, ContactTag } from '@/types';
 import { Button } from '@/components/ui/button';
 import { HoldButton } from '@/components/ui/hold-button';
+import { ContactAvatar } from '@/components/ui/contact-avatar';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -533,7 +534,8 @@ export default function ContactsPage() {
       {/* Table */}
       <div className="rounded-lg border border-border overflow-hidden">
         <Table>
-          <TableHeader>
+          {/* Phones read the table as a list: no header row. */}
+          <TableHeader className="max-md:hidden">
             <TableRow className="border-border hover:bg-transparent">
               <TableHead className="w-10">
                 <Checkbox
@@ -545,7 +547,7 @@ export default function ContactsPage() {
                 />
               </TableHead>
               <TableHead className="text-muted-foreground">{t('tableColumns.name')}</TableHead>
-              <TableHead className="text-muted-foreground">{t('tableColumns.phone')}</TableHead>
+              <TableHead className="text-muted-foreground max-md:hidden">{t('tableColumns.phone')}</TableHead>
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.email')}</TableHead>
               <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.company')}</TableHead>
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.tags')}</TableHead>
@@ -604,9 +606,38 @@ export default function ContactsPage() {
                     />
                   </TableCell>
                   <TableCell className="text-foreground font-medium">
-                    {contact.name || <span className="text-muted-foreground italic">{t('unnamed')}</span>}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ContactAvatar
+                        name={contact.name || contact.phone || '?'}
+                        seed={contact.id}
+                        src={contact.avatar_url}
+                        className="size-9 text-xs"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate">
+                          {contact.name || <span className="text-muted-foreground italic">{t('unnamed')}</span>}
+                        </p>
+                        {/* Phones: phone + first tags under the name. */}
+                        <p className="mt-0.5 truncate font-mono text-xs font-normal text-muted-foreground md:hidden">
+                          {contact.phone}
+                        </p>
+                        {contact.tags && contact.tags.length > 0 ? (
+                          <div className="mt-1 flex flex-wrap gap-1 md:hidden">
+                            {contact.tags.slice(0, 2).map((tag) => (
+                              <span
+                                key={tag.id}
+                                className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
+                                style={{ backgroundColor: tag.color + '20', color: tag.color }}
+                              >
+                                {tag.name}
+                              </span>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
                   </TableCell>
-                  <TableCell className="text-muted-foreground font-mono text-xs">
+                  <TableCell className="text-muted-foreground font-mono text-xs max-md:hidden">
                     {contact.phone}
                   </TableCell>
                   <TableCell className="text-muted-foreground hidden md:table-cell text-sm">
@@ -654,7 +685,7 @@ export default function ContactsPage() {
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            className="text-muted-foreground hover:text-foreground"
+                            className="text-muted-foreground hover:text-foreground max-md:size-10"
                             onClick={(e) => e.stopPropagation()}
                           />
                         }
@@ -772,6 +803,9 @@ export default function ContactsPage() {
       )}
 
       {/* Delete Confirmation */}
+      {/* Keeps the last row clear of the FAB on phones. */}
+      <div aria-hidden className="h-20 lg:hidden" />
+
       {/* Phones: expanding FAB for Add contact (Button Lab #14). */}
       {canEdit ? (
         <button type="button" className="fab" onClick={openAddForm} aria-label={t('addContactBtn')}>
