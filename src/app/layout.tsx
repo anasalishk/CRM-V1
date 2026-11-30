@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
@@ -15,9 +15,30 @@ import {
   THEME_IDS,
 } from "@/lib/themes";
 
-const inter = Inter({
+// FMT Connect type: Poppins for the UI (same as findmytutorindia.com),
+// Bagel Fat One + Kaushan Script only for the "FMT Connect" wordmark.
+// Self-hosted from src/fonts so builds never depend on Google Fonts.
+const poppins = localFont({
   variable: "--font-sans",
-  subsets: ["latin"],
+  display: "swap",
+  src: [
+    { path: "../fonts/poppins-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/poppins-latin-500-normal.woff2", weight: "500" },
+    { path: "../fonts/poppins-latin-600-normal.woff2", weight: "600" },
+    { path: "../fonts/poppins-latin-700-normal.woff2", weight: "700" },
+  ],
+});
+
+const bagel = localFont({
+  variable: "--font-brand",
+  display: "swap",
+  src: "../fonts/bagel-fat-one-latin-400-normal.woff2",
+});
+
+const kaushan = localFont({
+  variable: "--font-script",
+  display: "swap",
+  src: "../fonts/kaushan-script-latin-400-normal.woff2",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,8 +51,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const metadata: Metadata = {
   title: {
-    default: "wacrm",
-    template: "%s — wacrm",
+    default: "FMT Connect",
+    template: "%s — FMT Connect",
   },
   robots: {
     index: false,
@@ -48,7 +69,7 @@ const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#020617",
+  themeColor: "#1a56db",
   colorScheme: "dark light",
 };
 
@@ -97,7 +118,7 @@ export default async function RootLayout({
       lang={locale}
       data-theme={DEFAULT_THEME}
       data-mode={DEFAULT_MODE}
-      className={`${inter.variable} h-full antialiased`}
+      className={`${poppins.variable} ${bagel.variable} ${kaushan.variable} h-full antialiased`}
       // The `theme-boot` script below rewrites `data-theme` and
       // `data-mode` on <html> from localStorage before React hydrates,
       // so for any non-default choice the client DOM intentionally

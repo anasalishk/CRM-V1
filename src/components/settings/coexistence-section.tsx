@@ -293,7 +293,7 @@ export function CoexistenceSection({
                   </Badge>
                 </CardTitle>
                 <CardDescription className="text-xs text-muted-foreground">
-                  Your phone app and wacrm Cloud API work on the same number at the same time.
+                  Your phone app and FMT Connect work on the same number at the same time.
                 </CardDescription>
               </div>
             </div>
@@ -403,7 +403,7 @@ export function CoexistenceSection({
               <span>Features limited by Meta on your phone during Coexistence:</span>
             </div>
             <ul className="list-disc list-inside space-y-0.5 text-muted-foreground text-[11px] pl-1 leading-relaxed">
-              <li><strong>Broadcast Lists:</strong> Existing lists become read-only. Mass broadcasts must be sent from wacrm via approved Meta templates.</li>
+              <li><strong>Broadcast Lists:</strong> Existing lists become read-only. Mass broadcasts must be sent from FMT Connect via approved Meta templates.</li>
               <li><strong>Disappearing Messages:</strong> Disabled for this number to maintain CRM message sync.</li>
               <li><strong>View-Once Media:</strong> Disabled because Cloud API cannot handle ephemeral media.</li>
               <li><strong>Live Location:</strong> Continuous location streaming is disabled.</li>
@@ -428,7 +428,7 @@ export function CoexistenceSection({
               Connect existing WhatsApp Business App (Coexistence)
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground mt-0.5">
-              Keep your existing phone app active while connecting the same number to wacrm Cloud API.
+              Keep your existing phone app active while connecting the same number to FMT Connect.
             </CardDescription>
           </div>
         </div>

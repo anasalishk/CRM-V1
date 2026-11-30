@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
-// Replaces the default Next.js favicon with the brand mark — Hostinger
-// violet rounded square + white chat-square glyph — matching the
+// Replaces the default Next.js favicon with the FMT Connect mark — royal
+// blue rounded square, white chat glyph and an orange spark dot — matching the
 // sidebar logo in `src/components/layout/sidebar.tsx`. Next.js renders
 // this at build time and auto-injects <link rel="icon"> into <head>.
 //
@@ -22,10 +22,22 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#7c3aed", // primary (Hostinger-aligned purple)
-          borderRadius: 6,
+          background: "#1a56db", // FMT royal blue
+          borderRadius: 8,
+          position: "relative",
         }}
       >
+        <div
+          style={{
+            position: "absolute",
+            right: 3,
+            top: 3,
+            width: 8,
+            height: 8,
+            borderRadius: 8,
+            background: "#f97316",
+          }}
+        />
         <svg
           width="20"
           height="20"

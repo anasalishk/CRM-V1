@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "fmt",
   "violet",
   "emerald",
   "cobalt",
@@ -23,18 +24,20 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "violet";
+export const DEFAULT_THEME: ThemeId = "fmt";
 
-export const STORAGE_KEY = "wacrm.theme";
+// Keys were renamed with the FMT Connect rebrand so every browser picks
+// up the new FMT defaults once instead of a stale wacrm choice.
+export const STORAGE_KEY = "fmtconnect.theme";
 
 /**
  * MODE — the light/dark dimension, orthogonal to the accent theme.
  *
  * The CSS variables live in `src/app/globals.css` under
  * `html[data-mode="..."]` blocks (neutral surfaces only). Applied
- * at runtime via `document.documentElement.dataset.mode`. Dark is
- * the historical default and stays the app's identity; light is the
- * opt-in eye-strain-friendly alternative.
+ * at runtime via `document.documentElement.dataset.mode`. Light
+ * (warm off-white, FMT style) is the default; dark is a deep-ink
+ * alternative.
  *
  * Persisted under its own localStorage key so it composes freely
  * with the accent choice (you can run Violet-light or Violet-dark).
@@ -43,9 +46,9 @@ export const MODES = ["light", "dark"] as const;
 
 export type Mode = (typeof MODES)[number];
 
-export const DEFAULT_MODE: Mode = "dark";
+export const DEFAULT_MODE: Mode = "light";
 
-export const MODE_STORAGE_KEY = "wacrm.mode";
+export const MODE_STORAGE_KEY = "fmtconnect.mode";
 
 export function isMode(value: unknown): value is Mode {
   return (
@@ -68,9 +71,15 @@ export interface ThemeMeta {
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
+    id: "fmt",
+    name: "FMT Blue",
+    tagline: "The default — Find My Tutor royal blue with an orange spark.",
+    swatch: "#1A56DB",
+  },
+  {
     id: "violet",
     name: "Violet",
-    tagline: "The default — confident, slightly playful.",
+    tagline: "Confident, slightly playful.",
     swatch: "oklch(0.526 0.247 293)",
   },
   {

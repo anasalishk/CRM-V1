@@ -104,7 +104,7 @@ export function ResponseTimeChart({
             categories={[category]}
             // 'violet' maps to Tailwind's `fill-violet-500` — matches
             // the brand accent the hand-rolled bars used (#7c3aed).
-            colors={['violet']}
+            colors={['primary']}
             valueFormatter={(value) => `${value.toFixed(1)}m`}
             showLegend={false}
             yAxisWidth={48}

@@ -80,15 +80,17 @@ function StatusIcon({
   /** Tooltip for the failed state — Meta's reason, when we have one. */
   title?: string | null;
 }) {
+  // Ticks only render on outbound bubbles, which sit on the primary
+  // fill — so they use on-primary tones (sky-200 for "read").
   switch (status) {
     case "sending":
-      return <Clock className="h-3 w-3 text-muted-foreground" />;
+      return <Clock className="h-3 w-3 text-primary-foreground/70" />;
     case "sent":
-      return <Check className="h-3 w-3 text-muted-foreground" />;
+      return <Check className="h-3 w-3 text-primary-foreground/70" />;
     case "delivered":
-      return <CheckCheck className="h-3 w-3 text-muted-foreground" />;
+      return <CheckCheck className="h-3 w-3 text-primary-foreground/70" />;
     case "read":
-      return <CheckCheck className="h-3 w-3 text-blue-400" />;
+      return <CheckCheck className="h-3 w-3 text-sky-200" />;
     case "failed":
       return (
         <span className="inline-flex" title={title ?? undefined}>
@@ -286,7 +288,7 @@ export function MessageBubble({
           "relative rounded-2xl px-3 py-2",
           isAgent
             ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md bg-muted text-foreground",
+            : "rounded-bl-md border border-border bg-card text-foreground shadow-[0_1px_1px_rgb(15_23_42/0.04)]",
         )}
       >
         {reply && (

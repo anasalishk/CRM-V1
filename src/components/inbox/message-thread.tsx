@@ -141,14 +141,16 @@ const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string 
 /**
  * WhatsApp-style doodle background applied to the chat area (both the
  * active thread and the empty state). The SVG tile lives at
- * `/public/inbox-doodle.svg`; the slate-950 colour sits underneath so
+ * `/public/inbox-doodle.svg` (dark) and `/public/inbox-doodle-light.svg`
+ * (light, faint FMT blue), picked via --inbox-doodle in globals.css; the
+ * background colour sits underneath so
  * the doodles read as a subtle pattern rather than a stark grid.
  *
  * Defined once at module scope so the two render paths can't drift —
  * if we ever switch the asset, both spots update together.
  */
 const DOODLE_BG_CLASSES =
-  "bg-background bg-[url('/inbox-doodle.svg')] bg-repeat";
+  "bg-background bg-[image:var(--inbox-doodle)] bg-repeat";
 
 export function MessageThread({
   conversation,
