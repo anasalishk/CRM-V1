@@ -23,6 +23,7 @@ import { useCan } from "@/hooks/use-can"
 import { useTranslations } from "next-intl"
 import type { Automation } from "@/types"
 import { Button } from "@/components/ui/button"
+import { HoldButton } from "@/components/ui/hold-button"
 import { GatedButton } from "@/components/ui/gated-button"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -247,14 +248,15 @@ export default function AutomationsPage() {
             >
               {t("cancel")}
             </Button>
-            <Button
+            <HoldButton
+              hint="Hold to delete"
               variant="destructive"
-              onClick={confirmDelete}
+              onConfirm={confirmDelete}
               disabled={deleting}
             >
               {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t("delete")}
-            </Button>
+            </HoldButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

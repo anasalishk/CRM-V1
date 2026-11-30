@@ -26,6 +26,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { HoldButton } from "@/components/ui/hold-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -227,13 +228,14 @@ export function PipelineSettings({
               >
                 {t("cancel")}
               </Button>
-              <Button
-                onClick={handleDeletePipeline}
+              <HoldButton
+              hint="Hold to delete"
+                onConfirm={handleDeletePipeline}
                 disabled={deleting}
                 className="bg-red-600 text-white hover:bg-red-700"
               >
                 {deleting ? t("deleting") : t("deletePipelineBtn")}
-              </Button>
+              </HoldButton>
             </div>
           </div>
         ) : (

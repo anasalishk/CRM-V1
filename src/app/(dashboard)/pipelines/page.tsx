@@ -385,7 +385,8 @@ export default function PipelinesPage() {
             gateReason={tGate("reasons.createDeals")}
             disabled={!selectedPipelineId || stages.length === 0}
             onClick={() => handleAddDeal()}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
+            // Phones get the expanding FAB instead (see below).
+            className="hidden bg-primary text-primary-foreground hover:bg-primary/90 lg:inline-flex"
           >
             <Plus className="mr-1 h-4 w-4" />
             {t("addDeal")}
@@ -481,6 +482,19 @@ export default function PipelinesPage() {
           }}
         />
       )}
+
+      {/* Phones: expanding FAB for New deal (Button Lab #14). */}
+      {canCreateDeals && selectedPipelineId && stages.length > 0 ? (
+        <button
+          type="button"
+          className="fab"
+          onClick={() => handleAddDeal()}
+          aria-label={t("addDeal")}
+        >
+          <Plus className="size-6 shrink-0" />
+          <span className="fab-label">{t("addDeal")}</span>
+        </button>
+      ) : null}
 
       {/* Deal Form (Sheet) */}
       <DealForm

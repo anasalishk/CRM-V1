@@ -25,6 +25,7 @@ import {
 } from '@/lib/whatsapp/media-header-types';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -1147,8 +1148,9 @@ export function TemplateManager() {
             >
               {t('cancel')}
             </Button>
-            <Button
-              onClick={confirmDelete}
+            <HoldButton
+              hint="Hold to delete"
+              onConfirm={confirmDelete}
               disabled={deletingId !== null}
               className="bg-red-600 hover:bg-red-700 text-white"
             >
@@ -1160,7 +1162,7 @@ export function TemplateManager() {
               ) : (
                 t('delete')
               )}
-            </Button>
+            </HoldButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

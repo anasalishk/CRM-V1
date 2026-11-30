@@ -6,6 +6,7 @@ import { Loader2, Plus, Tag as TagIcon, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import { Input } from '@/components/ui/input';
 import {
   Card,
@@ -268,9 +269,10 @@ export function TagManager() {
             >
               {t('cancel')}
             </Button>
-            <Button
+            <HoldButton
+              hint="Hold to delete"
               variant="destructive"
-              onClick={handleDelete}
+              onConfirm={handleDelete}
               disabled={deleting}
             >
               {deleting ? (
@@ -281,7 +283,7 @@ export function TagManager() {
               ) : (
                 t('deleteTag')
               )}
-            </Button>
+            </HoldButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

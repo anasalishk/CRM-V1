@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Broadcast, BroadcastRecipient, RecipientStatus } from '@/types';
 import { Button } from '@/components/ui/button';
+import { HoldButton } from '@/components/ui/hold-button';
 import {
   Table,
   TableBody,
@@ -382,14 +383,15 @@ export default function BroadcastDetailPage() {
             >
               {t('cancel')}
             </Button>
-            <Button
+            <HoldButton
+              hint="Hold to delete"
               size="sm"
-              onClick={handleDelete}
+              onConfirm={handleDelete}
               disabled={deleting}
               className="h-7 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
             >
               {deleting ? t('deleting') : t('confirm')}
-            </Button>
+            </HoldButton>
           </div>
         ) : (
           <Button
