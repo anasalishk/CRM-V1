@@ -381,6 +381,8 @@
       "loading": "Carregando contatos...",
       "noContactsMatch": "Nenhum contato corresponde aos seus filtros.",
       "noContactsYet": "Nenhum contato ainda.",
+      "emptyDesc": "Adicione contatos um a um ou importe um CSV de uma vez.",
+      "emptyFilteredDesc": "Tente outro nome, número ou filtro de tag.",
       "addFirstContact": "Adicione seu primeiro contato",
       "unnamed": "Sem nome",
       "editAction": "Editar",

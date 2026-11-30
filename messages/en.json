@@ -381,6 +381,8 @@
       "loading": "Loading contacts...",
       "noContactsMatch": "No contacts match your filters.",
       "noContactsYet": "No contacts yet.",
+      "emptyDesc": "Add parents, tutors or leads one by one, or import a CSV in one go.",
+      "emptyFilteredDesc": "Try a different name, number or tag filter.",
       "addFirstContact": "Add your first contact",
       "unnamed": "Unnamed",
       "editAction": "Edit",

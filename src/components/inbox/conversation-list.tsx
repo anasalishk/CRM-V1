@@ -9,7 +9,7 @@ import {
 } from "@/lib/inbox/conversations";
 import { cn } from "@/lib/utils";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
-import { Search, ChevronDown, X } from "lucide-react";
+import { Search, ChevronDown, MessageSquare, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import {
@@ -22,6 +22,8 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ContactAvatar } from "@/components/ui/contact-avatar";
 import { chatListTime } from "@/lib/chat-time";
+import { ListSkeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 
 interface ConversationListProps {
   activeConversationId: string | null;
@@ -399,13 +401,9 @@ export function ConversationList({
           parent's overflow-hidden with no scrollbar (issue #229). */}
       <ScrollArea className="min-h-0 flex-1">
         {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          </div>
+          <ListSkeleton rows={8} className="divide-y-0" />
         ) : filtered.length === 0 ? (
-          <div className="px-4 py-12 text-center">
-            <p className="text-sm text-muted-foreground">{t("noConversations")}</p>
-          </div>
+          <EmptyState compact icon={MessageSquare} title={t("noConversations")} />
         ) : (
           <div className="flex flex-col">
             {filtered.map((conv) => (

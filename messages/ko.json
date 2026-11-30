@@ -381,6 +381,8 @@
       "loading": "연락처를 불러오는 중...",
       "noContactsMatch": "필터와 일치하는 연락처가 없습니다.",
       "noContactsYet": "아직 연락처가 없습니다.",
+      "emptyDesc": "연락처를 하나씩 추가하거나 CSV로 한 번에 가져오세요.",
+      "emptyFilteredDesc": "다른 이름, 번호 또는 태그로 검색해 보세요.",
       "addFirstContact": "첫 연락처 추가하기",
       "unnamed": "이름 없음",
       "editAction": "수정",

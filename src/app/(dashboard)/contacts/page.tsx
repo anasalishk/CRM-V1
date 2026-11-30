@@ -59,6 +59,8 @@ import { CustomFieldsManager } from '@/components/contacts/custom-fields-manager
 import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
 import { useTranslations } from 'next-intl';
+import { ListSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 
 const PAGE_SIZE = 25;
 
@@ -347,7 +349,7 @@ export default function ContactsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="max-lg:sr-only text-2xl font-bold text-foreground">{t('title')}</h1>
+          <h1 className="sr-only text-2xl font-bold text-foreground">{t('title')}</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {totalCount > 0 ? t('subtitle', { count: totalCount }) : t('subtitleZero')}
           </p>
@@ -557,38 +559,32 @@ export default function ContactsPage() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow className="border-border">
-                <TableCell colSpan={8} className="text-center py-12">
-                  <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="size-6 animate-spin text-primary" />
-                    <p className="text-sm text-muted-foreground">{t('loading')}</p>
-                  </div>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableCell colSpan={8} className="p-0">
+                  <ListSkeleton rows={7} label={t('loading')} />
                 </TableCell>
               </TableRow>
             ) : contacts.length === 0 ? (
-              <TableRow className="border-border">
-                <TableCell colSpan={8} className="text-center py-12">
-                  <div className="flex flex-col items-center gap-2">
-                    <Users className="size-8 text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">
-                      {hasActiveFilters
-                        ? t('noContactsMatch')
-                        : t('noContactsYet')}
-                    </p>
-                    {!hasActiveFilters && (
-                      <GatedButton
-                        canAct={canEdit}
-                        gateReason={tGate('reasons.addOrImportContacts')}
-                        variant="outline"
-                        size="sm"
-                        onClick={openAddForm}
-                        className="mt-2 border-border text-muted-foreground hover:bg-muted"
-                      >
-                        <Plus className="size-3.5" />
-                        {t('addFirstContact')}
-                      </GatedButton>
-                    )}
-                  </div>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableCell colSpan={8} className="p-0 whitespace-normal">
+                  <EmptyState
+                    icon={hasActiveFilters ? Search : Users}
+                    title={hasActiveFilters ? t('noContactsMatch') : t('noContactsYet')}
+                    description={hasActiveFilters ? t('emptyFilteredDesc') : t('emptyDesc')}
+                    action={
+                      !hasActiveFilters ? (
+                        <GatedButton
+                          canAct={canEdit}
+                          gateReason={tGate('reasons.addOrImportContacts')}
+                          onClick={openAddForm}
+                          className="h-10 px-4"
+                        >
+                          <Plus className="size-4" />
+                          {t('addFirstContact')}
+                        </GatedButton>
+                      ) : undefined
+                    }
+                  />
                 </TableCell>
               </TableRow>
             ) : (

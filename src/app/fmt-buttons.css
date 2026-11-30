@@ -391,6 +391,40 @@ html[data-mode='dark'] .btn-glass {
   border: 1.5px dashed var(--primary);
 }
 
+/* Skeleton shimmer (components/ui/skeleton.tsx) */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--foreground) 7%, var(--muted));
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--card) 70%, transparent),
+    transparent
+  );
+  animation: fmt-shimmer-sweep 1.4s ease-in-out infinite;
+}
+html[data-mode="dark"] .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent);
+}
+@keyframes fmt-shimmer-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Page intro: the h1 is screen-reader only (the header shows the
+ * title), so the description below it shouldn't keep its top gap. */
+h1.sr-only + p {
+  margin-top: 0;
+}
+
 /* Phones: full-screen chat (see inbox page + dashboard shell). */
 @media (max-width: 1023px) {
   html[data-chat-open] .app-chrome {
@@ -399,6 +433,7 @@ html[data-mode='dark'] .btn-glass {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
   .btn-living,
   .btn-ai,
   .bell-ring,

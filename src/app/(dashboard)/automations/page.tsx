@@ -44,6 +44,8 @@ import {
 import { AUTOMATION_TEMPLATES, type TemplateSlug } from "@/lib/automations/templates"
 import { triggerMeta, formatRelative, isKnownTrigger } from "@/lib/automations/trigger-meta"
 import { cn } from "@/lib/utils"
+import { ListSkeleton } from "@/components/ui/skeleton"
+import { EmptyState } from "@/components/ui/empty-state"
 
 const TEMPLATE_ORDER: TemplateSlug[] = [
   "welcome_message",
@@ -152,8 +154,8 @@ export default function AutomationsPage() {
 
   if (automations === null) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <ListSkeleton rows={5} leading="icon" />
       </div>
     )
   }
@@ -164,7 +166,7 @@ export default function AutomationsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="max-lg:sr-only text-2xl font-bold text-foreground">{t("title")}</h1>
+          <h1 className="sr-only text-2xl font-bold text-foreground">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("subtitle")}
           </p>
@@ -206,14 +208,8 @@ export default function AutomationsPage() {
       )}
 
       {automations.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Zap className="h-6 w-6 text-primary" />
-          </div>
-          <p className="mt-3 text-sm font-medium text-foreground">{t("emptyTitle")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("emptyDesc")}
-          </p>
+        <div className="rounded-2xl border border-border bg-card">
+          <EmptyState icon={Zap} title={t("emptyTitle")} description={t("emptyDesc")} />
         </div>
       ) : (
         <ul className="space-y-3">

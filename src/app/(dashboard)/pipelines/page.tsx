@@ -30,6 +30,7 @@ import { useCan } from "@/hooks/use-can";
 import { useAuth } from "@/hooks/use-auth";
 import { GatedButton } from "@/components/ui/gated-button";
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/ui/empty-state";
 
 // Pipeline creation is admin-class (settings-tier write under
 // the new RLS); deal creation is operational and only requires
@@ -304,12 +305,12 @@ export default function PipelinesPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div className="h-8 w-48 animate-pulse rounded bg-muted" />
-          <div className="h-9 w-28 animate-pulse rounded-lg bg-muted" />
+          <div className="skeleton h-9 w-48 rounded-lg" />
+          <div className="skeleton h-9 w-28 rounded-lg" />
         </div>
         <div className="flex gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-96 w-72 animate-pulse rounded-xl bg-muted/50" />
+            <div key={i} className="skeleton h-96 w-72 shrink-0 rounded-xl" />
           ))}
         </div>
       </div>
@@ -396,23 +397,23 @@ export default function PipelinesPage() {
 
       {/* Board */}
       {pipelines.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-20">
-          <GitBranch className="h-12 w-12 text-muted-foreground" />
-          <h3 className="mt-4 text-lg font-medium text-foreground">
-            {t("noPipelinesYet")}
-          </h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t("createToStartTracking")}
-          </p>
-          <GatedButton
-            canAct={canEditSettings}
-            gateReason={tGate("reasons.createPipelines")}
-            onClick={() => setNewPipelineOpen(true)}
-            className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="mr-1 h-4 w-4" />
-            {t("createPipeline")}
-          </GatedButton>
+        <div className="rounded-2xl border border-border bg-card">
+          <EmptyState
+            icon={GitBranch}
+            title={t("noPipelinesYet")}
+            description={t("createToStartTracking")}
+            action={
+              <GatedButton
+                canAct={canEditSettings}
+                gateReason={tGate("reasons.createPipelines")}
+                onClick={() => setNewPipelineOpen(true)}
+                className="h-10 px-4"
+              >
+                <Plus className="mr-1 h-4 w-4" />
+                {t("createPipeline")}
+              </GatedButton>
+            }
+          />
         </div>
       ) : (
         <>
