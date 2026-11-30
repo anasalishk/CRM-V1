@@ -149,7 +149,7 @@ function SignupPageInner() {
               <UsersRound className="h-6 w-6 text-primary" />
             </div>
           ) : (
-            <FmtConnectLogo className="mb-3 lg:hidden" />
+            <FmtConnectLogo className="mx-auto mb-3 lg:hidden" />
           )}
           <CardTitle className="text-xl text-foreground">
             {inviteToken ? t("titleJoin") : t("title")}
