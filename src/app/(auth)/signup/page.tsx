@@ -8,7 +8,6 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FmtConnectLogo } from "@/components/brand/fmt-connect-logo";
 import {
   Card,
   CardContent,
@@ -148,9 +147,7 @@ function SignupPageInner() {
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <UsersRound className="h-6 w-6 text-primary" />
             </div>
-          ) : (
-            <FmtConnectLogo className="mx-auto mb-3 lg:hidden" />
-          )}
+          ) : null}
           <CardTitle className="text-xl text-foreground">
             {inviteToken ? t("titleJoin") : t("title")}
           </CardTitle>

@@ -193,7 +193,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
             aria-label={t("title")}
             className="flex items-center rounded-md pl-1 focus-visible:outline-2 focus-visible:outline-offset-4"
           >
-            <FmtConnectLogo size="sm" />
+            <FmtConnectLogo size="md" />
           </Link>
           <button
             type="button"

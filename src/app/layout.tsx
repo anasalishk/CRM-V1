@@ -16,7 +16,7 @@ import {
 } from "@/lib/themes";
 
 // FMT Connect type: Poppins for the UI (same as findmytutorindia.com),
-// Bagel Fat One + Kaushan Script only for the "FMT Connect" wordmark.
+// Bagel Fat One + Mr Dafoe only for the "Fmt. Connect" wordmark.
 // Self-hosted from src/fonts so builds never depend on Google Fonts.
 const poppins = localFont({
   variable: "--font-sans",
@@ -35,10 +35,10 @@ const bagel = localFont({
   src: "../fonts/bagel-fat-one-latin-400-normal.woff2",
 });
 
-const kaushan = localFont({
+const mrDafoe = localFont({
   variable: "--font-script",
   display: "swap",
-  src: "../fonts/kaushan-script-latin-400-normal.woff2",
+  src: "../fonts/mr-dafoe-latin-400-normal.woff2",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -118,7 +118,7 @@ export default async function RootLayout({
       lang={locale}
       data-theme={DEFAULT_THEME}
       data-mode={DEFAULT_MODE}
-      className={`${poppins.variable} ${bagel.variable} ${kaushan.variable} h-full antialiased`}
+      className={`${poppins.variable} ${bagel.variable} ${mrDafoe.variable} h-full antialiased`}
       // The `theme-boot` script below rewrites `data-theme` and
       // `data-mode` on <html> from localStorage before React hydrates,
       // so for any non-default choice the client DOM intentionally
