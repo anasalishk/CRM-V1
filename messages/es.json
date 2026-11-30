@@ -53,6 +53,8 @@
     "broadcasts": "Difusiones",
     "automations": "Automatizaciones",
     "settings": "Configuración",
+    "flows": "Flujos",
+    "aiAgents": "Agentes de IA",
     "openMenu": "Abrir menú",
     "openAccountMenu": "Abrir menú de la cuenta",
     "defaultUser": "Usuario",
