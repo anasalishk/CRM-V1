@@ -384,7 +384,10 @@ export function ContactDetailView({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="bg-popover border-border text-popover-foreground sm:max-w-lg w-full p-0"
+        // Mouse/touch opens shouldn't park a focus ring on the close
+        // button; keyboard opens keep the default first-tabbable focus.
+        initialFocus={(openType) => openType === 'keyboard'}
+        className="bg-popover border-border text-popover-foreground p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
       >
         {loading || !contact ? (
           <div className="flex items-center justify-center h-full">
@@ -392,55 +395,57 @@ export function ContactDetailView({
           </div>
         ) : (
           <div className="flex flex-col h-full">
-            {/* Header */}
-            <SheetHeader className="p-4 border-b border-border/50">
-              <div className="flex items-center gap-3">
+            {/* Header — soft brand band, big avatar, name, then quick
+                facts as chips and the main action. */}
+            <SheetHeader className="relative gap-0 border-b border-border bg-[linear-gradient(180deg,var(--primary-soft)_0%,transparent_100%)] px-5 pt-6 pb-4">
+              <div className="flex items-center gap-4 pr-8">
                 <ContactAvatar
                   name={contact.name || contact.phone || '?'}
                   seed={contact.id ?? contact.phone}
-                  className="size-12 text-base"
+                  className="size-16 text-xl ring-4 ring-card"
                 />
-                <div className="flex-1 min-w-0">
-                  <SheetTitle className="text-popover-foreground truncate">
+                <div className="min-w-0 flex-1">
+                  <SheetTitle className="truncate text-lg font-semibold tracking-tight text-popover-foreground">
                     {contact.name || t('unnamed')}
                   </SheetTitle>
-                  <SheetDescription className="text-muted-foreground text-xs mt-0.5">
+                  <SheetDescription className="sr-only">
                     {t('contactDetailsDesc')}
                   </SheetDescription>
-                  <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-muted-foreground">
-                    <button
-                      onClick={copyPhone}
-                      className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
-                    >
-                      <Phone className="size-3" />
-                      {contactHandle(contact)}
-                      {copiedPhone ? (
-                        <Check className="size-3 text-primary" />
-                      ) : (
-                        <Copy className="size-3" />
-                      )}
-                    </button>
-                    {contact.email && (
-                      <span className="flex items-center gap-1">
-                        <Mail className="size-3" />
-                        {contact.email}
-                      </span>
+                  <button
+                    onClick={copyPhone}
+                    className="mt-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary cursor-pointer"
+                  >
+                    <Phone className="size-3" />
+                    {contactHandle(contact)}
+                    {copiedPhone ? (
+                      <Check className="size-3 text-primary" />
+                    ) : (
+                      <Copy className="size-3" />
                     )}
-                    {contact.company && (
-                      <span className="flex items-center gap-1">
-                        <Building2 className="size-3" />
-                        {contact.company}
-                      </span>
-                    )}
-                  </div>
+                  </button>
                 </div>
               </div>
-              <div className="mt-3">
+              {contact.email || contact.company ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  {contact.email && (
+                    <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-card px-2.5 py-1 ring-1 ring-border">
+                      <Mail className="size-3 shrink-0" />
+                      <span className="truncate">{contact.email}</span>
+                    </span>
+                  )}
+                  {contact.company && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 ring-1 ring-border">
+                      <Building2 className="size-3" />
+                      {contact.company}
+                    </span>
+                  )}
+                </div>
+              ) : null}
+              <div className="mt-4">
                 <Button
-                  size="sm"
                   onClick={() => setTemplatePickerOpen(true)}
                   disabled={sendingTemplate}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  className="h-10 px-4"
                 >
                   {sendingTemplate ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -454,94 +459,98 @@ export function ContactDetailView({
 
             {/* Tabs */}
             <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
-              <TabsList className="bg-muted/50 border-b border-border mx-4 mt-3">
+              <TabsList
+                variant="line"
+                className="h-12 w-full shrink-0 justify-start gap-1 overflow-x-auto border-b border-border px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
                 <TabsTrigger
                   value="details"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-full flex-none px-2.5 text-sm text-muted-foreground data-active:text-primary after:bg-primary group-data-horizontal/tabs:after:bottom-0"
                 >
                   {t('tabs.details')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="tags"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-full flex-none px-2.5 text-sm text-muted-foreground data-active:text-primary after:bg-primary group-data-horizontal/tabs:after:bottom-0"
                 >
                   {t('tabs.tags')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="notes"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-full flex-none px-2.5 text-sm text-muted-foreground data-active:text-primary after:bg-primary group-data-horizontal/tabs:after:bottom-0"
                 >
                   {t('tabs.notes')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="custom"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-full flex-none px-2.5 text-sm text-muted-foreground data-active:text-primary after:bg-primary group-data-horizontal/tabs:after:bottom-0"
                 >
                   {t('tabs.custom')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="deals"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-full flex-none px-2.5 text-sm text-muted-foreground data-active:text-primary after:bg-primary group-data-horizontal/tabs:after:bottom-0"
                 >
                   {t('tabs.deals')}
                 </TabsTrigger>
               </TabsList>
 
               {/* Details Tab */}
-              <TabsContent value="details" className="flex-1 overflow-y-auto px-4 py-3">
-                <div className="space-y-3">
+              <TabsContent value="details" className="flex-1 overflow-y-auto px-5 py-5">
+                <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label className="text-muted-foreground text-xs">{t('name')}</Label>
+                    <Label>{t('name')}</Label>
                     <Input
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="bg-muted border-border text-foreground h-8 text-sm"
+                      className="h-10"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-muted-foreground text-xs">
+                    <Label>
                       {t('phone')} <span className="text-red-400">*</span>
                     </Label>
                     <Input
                       value={editPhone}
                       onChange={(e) => setEditPhone(e.target.value)}
-                      className="bg-muted border-border text-foreground h-8 text-sm"
+                      className="h-10"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-muted-foreground text-xs">{t('email')}</Label>
+                    <Label>{t('email')}</Label>
                     <Input
                       value={editEmail}
                       onChange={(e) => setEditEmail(e.target.value)}
-                      className="bg-muted border-border text-foreground h-8 text-sm"
+                      className="h-10"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-muted-foreground text-xs">{t('company')}</Label>
+                    <Label>{t('company')}</Label>
                     <Input
                       value={editCompany}
                       onChange={(e) => setEditCompany(e.target.value)}
-                      className="bg-muted border-border text-foreground h-8 text-sm"
+                      className="h-10"
                     />
                   </div>
-                  <Button
-                    onClick={saveDetails}
-                    disabled={savingDetails}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground w-full"
-                    size="sm"
-                  >
-                    {savingDetails ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Save className="size-3.5" />
-                    )}
-                    {t('saveChangesBtn')}
-                  </Button>
+                  <div className="flex justify-end pt-1">
+                    <Button
+                      onClick={saveDetails}
+                      disabled={savingDetails}
+                      className="h-10 px-4"
+                    >
+                      {savingDetails ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Save className="size-4" />
+                      )}
+                      {t('saveChangesBtn')}
+                    </Button>
+                  </div>
                 </div>
               </TabsContent>
 
               {/* Tags Tab */}
-              <TabsContent value="tags" className="flex-1 overflow-y-auto px-4 py-3">
+              <TabsContent value="tags" className="flex-1 overflow-y-auto px-5 py-5">
                 <div className="space-y-3">
                   <p className="text-xs text-muted-foreground">
                     {t('tagsTab.clickTagDesc')}
@@ -580,7 +589,7 @@ export function ContactDetailView({
               </TabsContent>
 
               {/* Notes Tab */}
-              <TabsContent value="notes" className="flex-1 flex flex-col min-h-0 px-4 py-3">
+              <TabsContent value="notes" className="flex-1 flex flex-col min-h-0 px-5 py-5">
                 <div className="space-y-2 mb-3">
                   <Textarea
                     value={newNote}
@@ -651,7 +660,7 @@ export function ContactDetailView({
               </TabsContent>
 
               {/* Custom Fields Tab */}
-              <TabsContent value="custom" className="flex-1 overflow-y-auto px-4 py-3">
+              <TabsContent value="custom" className="flex-1 overflow-y-auto px-5 py-5">
                 {loadingCustom ? (
                   <div className="flex items-center justify-center py-8">
                     <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -676,7 +685,7 @@ export function ContactDetailView({
                             }))
                           }
                           placeholder={t('enterCustomField', { name: field.field_name })}
-                          className="bg-muted border-border text-foreground h-8 text-sm placeholder:text-muted-foreground"
+                          className="h-10"
                         />
                       </div>
                     ))}
@@ -698,7 +707,7 @@ export function ContactDetailView({
               </TabsContent>
 
               {/* Deals Tab */}
-              <TabsContent value="deals" className="flex-1 overflow-y-auto px-4 py-3">
+              <TabsContent value="deals" className="flex-1 overflow-y-auto px-5 py-5">
                 {loadingDeals ? (
                   <div className="flex items-center justify-center py-8">
                     <Loader2 className="size-5 animate-spin text-primary" />
