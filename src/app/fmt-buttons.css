@@ -271,7 +271,8 @@ html[data-mode='dark'] .btn-glass {
 .fab {
   position: fixed;
   right: 18px;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  /* sits above the phone tab bar (60px) */
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   z-index: 30;
   height: 56px;
   min-width: 56px;
@@ -388,6 +389,13 @@ html[data-mode='dark'] .btn-glass {
   background: var(--primary-soft);
   color: var(--primary);
   border: 1.5px dashed var(--primary);
+}
+
+/* Phones: full-screen chat (see inbox page + dashboard shell). */
+@media (max-width: 1023px) {
+  html[data-chat-open] .app-chrome {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
