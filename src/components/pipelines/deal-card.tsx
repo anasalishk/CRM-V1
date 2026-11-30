@@ -4,6 +4,7 @@ import type { Deal, PipelineStage } from "@/types";
 import { Calendar, Check, X } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
 import { useTranslations } from "next-intl";
+import { ContactAvatar } from "@/components/ui/contact-avatar";
 
 interface DealCardProps {
   deal: Deal;
@@ -74,9 +75,11 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
 
       {/* Contact row */}
       <div className="mt-2 flex items-center gap-2">
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-foreground">
-          {initials(deal.contact?.name, deal.contact?.phone)}
-        </span>
+        <ContactAvatar
+          name={deal.contact?.name || deal.contact?.phone || "?"}
+          seed={deal.contact?.id ?? deal.contact?.phone}
+          className="size-5 text-[9px]"
+        />
         <span className="truncate text-xs text-muted-foreground">{contactLabel}</span>
       </div>
 

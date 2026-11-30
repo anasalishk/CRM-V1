@@ -765,11 +765,11 @@ export function MessageComposer({
             onClick={handleSend}
             aria-label={t("send")}
             title={`${t("send")} (Enter)`}
-            className="btn-ink h-9 w-9 shrink-0 gap-2 p-0 disabled:opacity-40 sm:w-auto sm:px-3.5"
+            className="btn-ink h-9 w-9 shrink-0 gap-2 p-0 disabled:opacity-40 2xl:w-auto 2xl:px-3.5"
           >
             <Send className="h-4 w-4" />
-            <span className="hidden sm:inline">{t("send")}</span>
-            <kbd className="hidden sm:inline" aria-hidden>
+            <span className="hidden 2xl:inline">{t("send")}</span>
+            <kbd className="hidden 2xl:inline" aria-hidden>
               ↵
             </kbd>
           </GatedButton>

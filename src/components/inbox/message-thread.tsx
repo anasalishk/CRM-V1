@@ -55,6 +55,7 @@ import { buildReplyPreview } from "./reply-quote";
 import { renderTemplateBody } from "@/lib/whatsapp/template-body";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { toast } from "sonner";
+import { ContactAvatar, avatarInitials, avatarTone } from "@/components/ui/contact-avatar";
 
 interface ReplyDraft {
   id: string;
@@ -151,19 +152,6 @@ const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string 
  */
 const DOODLE_BG_CLASSES =
   "bg-background bg-[image:var(--inbox-doodle)] bg-repeat";
-
-const AVATAR_COLORS = ["#1a56db", "#f97316", "#10b981", "#a78bfa", "#ffb020", "#f25f5c"];
-
-function avatarColor(id: string): string {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
-}
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
-}
 
 export function MessageThread({
   conversation,
@@ -933,9 +921,12 @@ export function MessageThread({
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
-            {displayName.charAt(0).toUpperCase()}
-          </div>
+          <ContactAvatar
+            name={displayName}
+            seed={contact?.id ?? contact?.phone}
+            src={contact?.avatar_url}
+            className="size-9 text-xs"
+          />
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
             <p className="truncate text-xs text-muted-foreground">
@@ -1048,9 +1039,12 @@ export function MessageThread({
                 {assignedAgentId ? (
                   <span
                     className="av"
-                    style={{ background: avatarColor(assignedAgentId) }}
+                    style={{
+                      background: `var(--av-${avatarTone(assignedAgentId)}-bg)`,
+                      color: `var(--av-${avatarTone(assignedAgentId)}-fg)`,
+                    }}
                   >
-                    {initials(currentAssignee?.full_name ?? assignLabel)}
+                    {avatarInitials(currentAssignee?.full_name ?? assignLabel)}
                   </span>
                 ) : null}
                 <span className="av av-add">

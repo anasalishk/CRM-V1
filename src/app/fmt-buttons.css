@@ -97,7 +97,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #e04a28, #fc5b39);
+  background: linear-gradient(90deg, var(--color-red-600), var(--color-red-500));
   transform-origin: left;
   transform: scaleX(var(--p, 0));
 }
@@ -106,7 +106,7 @@
   color: #fff;
 }
 .btn-hold[data-done='true'] .hold-fill {
-  background: #16a34a;
+  background: var(--color-emerald-600);
   transform: none;
 }
 .btn-hold[data-hint='true'] {
