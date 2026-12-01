@@ -454,6 +454,71 @@ html[data-mode='dark']
   color: color-mix(in oklab, var(--foreground) 82%, transparent);
 }
 
+/* Automation builder: the first "Add step" gently pulses. */
+.add-step-cta {
+  animation: fmt-cta-pulse 2.4s ease-out infinite;
+}
+@keyframes fmt-cta-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
+/* Toasts (sonner) in the FMT palette. */
+.fmt-toast {
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  gap: 10px !important;
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  box-shadow: 0 16px 36px -18px rgb(15 23 42 / 0.45) !important;
+}
+.fmt-toast [data-title] {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.fmt-toast [data-description] {
+  color: var(--muted-foreground) !important;
+}
+.fmt-toast[data-type='success'] {
+  border-color: color-mix(
+    in oklab,
+    var(--color-emerald-500) 40%,
+    var(--border)
+  ) !important;
+}
+.fmt-toast[data-type='error'] {
+  border-color: color-mix(
+    in oklab,
+    var(--color-red-500) 45%,
+    var(--border)
+  ) !important;
+}
+.fmt-toast[data-type='warning'] {
+  border-color: color-mix(
+    in oklab,
+    var(--color-amber-500) 45%,
+    var(--border)
+  ) !important;
+}
+.fmt-toast [data-icon] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.toast-badge {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+}
+
 /* Skeleton shimmer (components/ui/skeleton.tsx) */
 .skeleton {
   position: relative;
@@ -502,6 +567,7 @@ h1.sr-only + p {
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after,
+  .add-step-cta,
   .btn-living,
   .btn-ai,
   .bell-ring,

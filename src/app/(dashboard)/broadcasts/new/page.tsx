@@ -139,45 +139,55 @@ export default function NewBroadcastPage() {
         </p>
       </div>
 
-      {/* Step Indicator */}
-      <div className="flex items-center justify-between">
-        {steps.map((step, index) => {
-          const isActive = index === currentStep;
-          const isCompleted = index < currentStep;
-
-          return (
-            <div key={step.key} className="flex flex-1 items-center">
-              <div className="flex items-center gap-2">
-                <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-all ${
+      {/* Step indicator: one track that fills as steps complete, ✓ on
+          finished steps, a ring on the current one. Phones show the
+          current step's name under the track. */}
+      <nav aria-label={t('title')} className="rounded-2xl border border-border bg-card px-4 py-5 sm:px-6">
+        <ol className="relative grid grid-cols-4">
+          <div
+            aria-hidden
+            className="absolute top-4 right-[12.5%] left-[12.5%] h-1 rounded-full bg-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
+              style={{ width: `${(currentStep / (steps.length - 1)) * 100}%` }}
+            />
+          </div>
+          {steps.map((step, index) => {
+            const isActive = index === currentStep;
+            const isCompleted = index < currentStep;
+            return (
+              <li
+                key={step.key}
+                aria-current={isActive ? 'step' : undefined}
+                className="relative flex flex-col items-center gap-2"
+              >
+                <span
+                  className={`flex size-9 items-center justify-center rounded-full text-sm font-semibold transition-all duration-300 ${
                     isCompleted
                       ? 'bg-primary text-primary-foreground'
                       : isActive
-                        ? 'border-2 border-primary bg-primary/10 text-primary'
-                        : 'border border-border bg-muted text-muted-foreground'
+                        ? 'bg-card text-primary ring-4 ring-primary-soft-2 outline-2 outline-primary'
+                        : 'border border-border bg-card text-muted-foreground'
                   }`}
                 >
-                  {isCompleted ? <Check className="h-4 w-4" /> : index + 1}
-                </div>
+                  {isCompleted ? <Check className="size-4" strokeWidth={3} /> : index + 1}
+                </span>
                 <span
-                  className={`hidden text-sm font-medium sm:block ${
+                  className={`hidden text-center text-xs font-medium sm:block ${
                     isActive ? 'text-foreground' : isCompleted ? 'text-primary' : 'text-muted-foreground'
                   }`}
                 >
                   {t(`steps.${step.label}`)}
                 </span>
-              </div>
-              {index < steps.length - 1 && (
-                <div
-                  className={`mx-3 h-px flex-1 ${
-                    index < currentStep ? 'bg-primary' : 'bg-muted'
-                  }`}
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-3 text-center text-sm font-medium text-foreground sm:hidden">
+          {currentStep + 1}/{steps.length} · {t(`steps.${steps[currentStep].label}`)}
+        </p>
+      </nav>
 
       {/* Step Content */}
       <div className="relative min-h-[400px]">

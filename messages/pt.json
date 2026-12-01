@@ -1102,6 +1102,7 @@
         "no": "Não"
       },
       "addStep": "Adicionar etapa",
+      "addFirstStepHint": "Escolha o que acontece depois: enviar mensagem, adicionar tag, esperar, ramificar…",
       "moveUp": "Mover para cima",
       "moveDown": "Mover para baixo",
       "kindCondition": "Condição",
@@ -1942,6 +1943,10 @@
       "saveSuccess": "Moeda padrão atualizada"
     },
     "aiConfig": {
+      "statusOn": "Ligado",
+      "statusOff": "Desligado",
+      "statusKeySaved": "Salva",
+      "statusKeyMissing": "Não adicionada",
       "title": "Configuração do agente",
       "description": "Use sua própria chave da OpenAI, Anthropic ou de uma API compatível com OpenAI. O FMT Connect chama o provedor diretamente com sua chave — sem taxas de IA por assento, e seus dados continuam sob seu controle. Isso alimenta as respostas redigidas por IA, o bot de resposta automática e o Playground.",
       "adminOnlyConfig": "Somente administradores e proprietários podem alterar a configuração de IA.",

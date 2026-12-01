@@ -1058,7 +1058,13 @@ function StepList(props: StepListProps) {
 
   return (
     <div className="flex w-full flex-col items-center">
-      <AddButton onPick={(t) => props.addStepAt(scope, 0, t)} />
+      <AddButton
+        onPick={(t) => props.addStepAt(scope, 0, t)}
+        // Empty list: a big labelled button (plus a hint on the main
+        // canvas) so the next move is obvious.
+        prominent={steps.length === 0}
+        hint={steps.length === 0 && basePath.length === 0}
+      />
       {steps.map((step, idx) => (
         <StepRenderer
           key={step.cid}
@@ -1254,20 +1260,34 @@ function BranchColumn({
   )
 }
 
-function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
+function AddButton({
+  onPick,
+  prominent = false,
+  hint = false,
+}: {
+  onPick: (t: AutomationStepType) => void
+  prominent?: boolean
+  hint?: boolean
+}) {
   const t = useTranslations("Automations.builder")
   return (
     <div className="relative flex flex-col items-center">
-      <div className="h-4 w-[2px] bg-border" aria-hidden />
+      <div className={cn("w-[2px] bg-border", prominent ? "h-6" : "h-4")} aria-hidden />
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-dashed border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary data-[popup-open]:border-primary data-[popup-open]:bg-primary/20 data-[popup-open]:text-primary"
+          className={cn(
+            "flex items-center justify-center rounded-full transition-all",
+            prominent
+              ? "add-step-cta h-11 gap-2 border-2 border-primary/40 bg-primary-soft px-5 text-sm font-semibold text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground data-[popup-open]:border-primary data-[popup-open]:bg-primary data-[popup-open]:text-primary-foreground"
+              : "size-9 border-2 border-dashed border-border bg-background text-muted-foreground hover:scale-110 hover:border-solid hover:border-primary hover:bg-primary hover:text-primary-foreground data-[popup-open]:border-solid data-[popup-open]:border-primary data-[popup-open]:bg-primary data-[popup-open]:text-primary-foreground",
+          )}
           aria-label={t("addStep")}
         >
-          <Plus className="h-4 w-4" />
+          <Plus className={prominent ? "h-5 w-5" : "h-4 w-4"} />
+          {prominent ? t("addStep") : null}
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          align="start"
+          align="center"
           className="max-h-80 min-w-56 overflow-y-auto border-border bg-popover"
         >
           {ADDABLE_STEPS.map((tp) => {
@@ -1281,7 +1301,13 @@ function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
           })}
         </DropdownMenuContent>
       </DropdownMenu>
-      <div className="h-4 w-[2px] bg-border" aria-hidden />
+      {hint ? (
+        <p className="mt-3 max-w-[16rem] text-center text-xs text-muted-foreground">
+          {t("addFirstStepHint")}
+        </p>
+      ) : (
+        <div className="h-4 w-[2px] bg-border" aria-hidden />
+      )}
     </div>
   )
 }

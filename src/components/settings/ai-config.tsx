@@ -251,6 +251,11 @@ export function AiConfig() {
   }
 
   const disabled = !canEdit || saving;
+  const providerName =
+    provider === 'openai_compatible'
+      ? t('providerOpenAiCompatible')
+      : PROVIDER_LABEL[provider];
+  const keyReady = hasStoredKey || (keyEdited && apiKey.trim().length > 0);
 
   return (
     <div>
@@ -264,6 +269,26 @@ export function AiConfig() {
           {t('adminOnlyConfig')}
         </p>
       )}
+
+      {/* At-a-glance status: is the assistant actually live? */}
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <StatusTile label={t('provider')} value={`${providerName} · ${model || '—'}`} tone="neutral" />
+        <StatusTile
+          label={t('apiKey')}
+          value={keyReady ? t('statusKeySaved') : t('statusKeyMissing')}
+          tone={keyReady ? 'on' : 'warn'}
+        />
+        <StatusTile
+          label={t('enableAssistant')}
+          value={isActive ? t('statusOn') : t('statusOff')}
+          tone={isActive ? 'on' : 'off'}
+        />
+        <StatusTile
+          label={t('autoReply')}
+          value={isActive && autoReplyEnabled ? t('statusOn') : t('statusOff')}
+          tone={isActive && autoReplyEnabled ? 'on' : 'off'}
+        />
+      </div>
 
       <div className="space-y-6">
         <Card>
@@ -284,8 +309,9 @@ export function AiConfig() {
                   onValueChange={(v) => handleProviderChange(v as AiProvider)}
                   disabled={disabled}
                 >
-                  <SelectTrigger>
-                    <SelectValue />
+                  <SelectTrigger className="w-full">
+                    {/* Show the readable name, not the raw value. */}
+                    <SelectValue>{providerName}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="openai">{PROVIDER_LABEL.openai}</SelectItem>
@@ -550,6 +576,32 @@ export function AiConfig() {
           </Button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function StatusTile({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: 'on' | 'off' | 'warn' | 'neutral';
+}) {
+  const dot = {
+    on: 'bg-emerald-500 shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-emerald-500)_20%,transparent)]',
+    off: 'bg-muted-foreground/40',
+    warn: 'bg-amber-500 shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-amber-500)_20%,transparent)]',
+    neutral: 'bg-primary',
+  }[tone];
+  return (
+    <div className="min-w-0 rounded-xl border border-border bg-card px-3.5 py-3">
+      <p className="truncate text-[11px] font-medium text-muted-foreground">{label}</p>
+      <p className="mt-1 flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
+        <span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden />
+        <span className="truncate">{value}</span>
+      </p>
     </div>
   );
 }
