@@ -20,7 +20,7 @@ class AppConfig {
   /// server. Can be changed from the login screen / Settings.
   static const defaultApiBase = String.fromEnvironment(
     'API_BASE',
-    defaultValue: '',
+    defaultValue: 'https://crm-v1-gamma-rouge.vercel.app',
   );
 
   /// Project ref — names the auth cookie `sb-<ref>-auth-token` that the

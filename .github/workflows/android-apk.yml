@@ -60,7 +60,7 @@ jobs:
       - name: Build APK
         run: |
           flutter build apk --release \
-            --dart-define=API_BASE=${{ vars.FMT_CONNECT_URL }}
+            ${{ vars.FMT_CONNECT_URL && format('--dart-define=API_BASE={0}', vars.FMT_CONNECT_URL) || '' }}
           mkdir -p ../dist
           cp build/app/outputs/flutter-apk/app-release.apk ../dist/FMT-Connect.apk
 
