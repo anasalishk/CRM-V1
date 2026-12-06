@@ -2,7 +2,7 @@ name: FMT Connect Android APK
 
 # Builds the Flutter app in fmt_connect_app/ and publishes the APK.
 #  - Every push that touches the app → APK as a workflow artifact
-#  - Also updates the "apk-latest" GitHub Release so the APK can be
+#  - Also updates the "apk-latest" GitHub Release (any branch) so the APK can be
 #    downloaded straight on a phone.
 #
 # Optional repo variable (Settings → Secrets and variables → Actions →
@@ -70,7 +70,7 @@ jobs:
           path: dist/FMT-Connect.apk
 
       - name: Publish to "apk-latest" release
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
