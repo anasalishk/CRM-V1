@@ -62,3 +62,24 @@ else:
 
 manifest.write_text(xml)
 print("Patched", manifest)
+
+# Android lint (lintVital*) crashes on some plugin sources with recent AGP
+# ("Unexpected failure during lint analysis"). It's only a release-time
+# lint check, so switch those tasks off for every module.
+LINT_SNIPPET = """
+// Added by tool/patch_android.py — skip crashing release lint checks.
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) {
+            enabled = false
+        }
+    }
+}
+"""
+for root_gradle in (pathlib.Path("android/build.gradle.kts"), pathlib.Path("android/build.gradle")):
+    if root_gradle.exists():
+        text = root_gradle.read_text()
+        if "lintVital" not in text:
+            root_gradle.write_text(text + LINT_SNIPPET)
+            print("Patched", root_gradle)
+        break
