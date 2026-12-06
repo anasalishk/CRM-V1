@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -356,11 +356,10 @@ class _ChatScreenState extends State<ChatScreen> {
         bytes = await x.readAsBytes();
         name = x.name;
       } else {
-        final res =
-            await FilePicker.pickFiles(withData: true, type: FileType.any);
-        if (res == null || res.files.isEmpty) return;
-        bytes = res.files.first.bytes;
-        name = res.files.first.name;
+        final f = await openFile();
+        if (f == null) return;
+        bytes = await f.readAsBytes();
+        name = f.name;
       }
     } catch (e) {
       if (mounted) toast(context, 'File select nahi hui', error: true);
