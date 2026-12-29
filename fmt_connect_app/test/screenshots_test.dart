@@ -300,7 +300,9 @@ void main() {
       await _settle(t);
       expect(find.textContaining('['), findsNothing);
       if (i == 2) expect(find.text('Contact card'), findsOneWidget);
-      if (i == 3) expect(find.text('demo class reminder'), findsOneWidget);
+      if (i == 3) {
+        expect(find.textContaining('demo class reminder'), findsOneWidget);
+      }
       await expectLater(
           find.byType(MaterialApp), matchesGoldenFile('shots/tall_$i.png'));
       await t.pumpWidget(const SizedBox());

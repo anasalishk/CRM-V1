@@ -65,8 +65,9 @@ jobs:
       - name: Screenshots
         id: shots
         run: |
+          mkdir -p ../dist
+          trap 'cp test/shots/*.png ../dist/ || true' EXIT
           flutter test --update-goldens test/screenshots_test.dart
-          mkdir -p ../dist && cp test/shots/*.png ../dist/
 
       - name: Build APK
         run: |
