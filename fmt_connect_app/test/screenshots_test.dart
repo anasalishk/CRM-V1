@@ -151,6 +151,32 @@ final _threads = <String, List<Map<String, dynamic>>>{
   ],
 };
 
+/// Every remaining kind of bubble, mostly to prove that none of them breaks.
+final _rest3 = [
+  _msg('o1', _customer, 'video', const Duration(minutes: 90),
+      text: 'Pichhli class ki recording',
+      url: 'https://media.test/v.mp4',
+      mime: 'video/mp4'),
+  _msg('o2', _agent, 'video', const Duration(minutes: 88),
+      text: '[video]', source: 'business_app'),
+  _msg('o3', _agent, 'audio', const Duration(minutes: 86),
+      text: '[audio]', source: 'business_app'),
+  _msg('o4', _customer, 'document', const Duration(minutes: 84),
+      url: '/api/whatsapp/media/77',
+      text: 'Marksheet dekh lijiye',
+      mime: 'application/pdf'),
+  _msg('o5', _agent, 'document', const Duration(minutes: 82),
+      text: '[document]', source: 'business_app'),
+  _msg('o6', _agent, 'template', const Duration(minutes: 80))
+    ..['template_name'] = 'demo_class_reminder',
+  _msg('o7', _agent, 'template', const Duration(minutes: 78),
+      text: 'Namaste! Aapki demo class kal 5 baje hai.', status: 'failed'),
+  _msg('o8', _customer, 'location', const Duration(minutes: 76),
+      text: '[location]'),
+  _msg('o9', _agent, 'image', const Duration(minutes: 74),
+      text: 'Ye dekhiye', url: 'https://media.test/photo2.jpg'),
+];
+
 http.Response _json(http.Request r, Object body) => http.Response(
     jsonEncode(body), 200,
     request: r,
@@ -166,7 +192,8 @@ Future<http.Response> _rest(http.Request r) async {
       return _json(r, _contacts);
     case 'messages':
       final id = (q['conversation_id'] ?? '').replaceFirst('eq.', '');
-      final all = (_threads[id] ?? const []).reversed.toList();
+      final all =
+          (id == 'v3' ? _rest3 : _threads[id] ?? const []).reversed.toList();
       return _json(r, q.containsKey('sender_type')
           ? all.where((m) => m['sender_type'] == _customer).take(1).toList()
           : all);
@@ -185,7 +212,7 @@ Widget _app(Widget home, {bool dark = false}) => MaterialApp(
 
 /// Files and image decoding run in real time, animations in test time.
 Future<void> _settle(WidgetTester t) async {
-  for (var i = 0; i < 14; i++) {
+  for (var i = 0; i < 25; i++) {
     await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 40)));
     await t.pump(const Duration(milliseconds: 100));
@@ -263,18 +290,23 @@ void main() {
     });
   }
 
-  testWidgets('no raw placeholder reaches the screen', (t) async {
-    savedNames();
-    t.view.physicalSize = const Size(824, 4000);
-    t.view.devicePixelRatio = 2;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(_app(ChatScreen(conversation: _open(2))));
-    await _settle(t);
-    expect(find.textContaining('['), findsNothing);
-    expect(find.text('Contact card'), findsOneWidget);
-    await t.pumpWidget(const SizedBox());
-    await t.pump(const Duration(seconds: 1));
-  });
+  for (final i in [2, 3]) {
+    testWidgets('no raw placeholder reaches the screen, chat $i', (t) async {
+      savedNames();
+      t.view.physicalSize = const Size(824, 3000);
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(_app(ChatScreen(conversation: _open(i))));
+      await _settle(t);
+      expect(find.textContaining('['), findsNothing);
+      if (i == 2) expect(find.text('Contact card'), findsOneWidget);
+      if (i == 3) expect(find.text('demo class reminder'), findsOneWidget);
+      await expectLater(
+          find.byType(MaterialApp), matchesGoldenFile('shots/tall_$i.png'));
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
+    });
+  }
 
   testWidgets('contacts and settings', (t) async {
     savedNames();

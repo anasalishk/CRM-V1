@@ -99,12 +99,18 @@ class MessageBubble extends StatelessWidget {
         stamped = hasPhoto && text.isEmpty;
         children.add(ImageBubble(
           url: m.mediaUrl,
-          bytes: m.localBytes == null ? null : Uint8List.fromList(m.localBytes!),
+          bytes: switch (m.localBytes) {
+            null => null,
+            // Same object every build, so the preview isn't decoded again.
+            final Uint8List b => b,
+            final b => Uint8List.fromList(b),
+          },
           heroTag: 'img-${m.id}',
           outgoing: out,
           sentAt: m.createdAt,
           missing: missing,
           stamp: stamped ? _Meta(message: m, onPhoto: true) : null,
+          stampBelow: stamped ? meta : null,
         ));
         break;
       case 'video':

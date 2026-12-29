@@ -64,13 +64,17 @@ class NoteCard extends StatelessWidget {
   final String? detail;
   final bool outgoing;
   final VoidCallback? onRetry;
+
+  /// Photo and video bubbles have almost no padding of their own.
+  final bool inMediaBubble;
   const NoteCard(
       {super.key,
       required this.icon,
       required this.title,
       this.detail,
       required this.outgoing,
-      this.onRetry});
+      this.onRetry,
+      this.inMediaBubble = false});
 
   @override
   Widget build(BuildContext context) {
@@ -78,14 +82,13 @@ class NoteCard extends StatelessWidget {
     final fg = outgoing ? cc.outText : cc.inText;
     final soft = outgoing ? cc.outMeta : cc.meta;
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onRetry,
       child: Container(
-        width: kMediaWidth,
-        padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-        decoration: BoxDecoration(
-          color: outgoing ? cc.outInset : cc.subtle,
-          borderRadius: BorderRadius.circular(13),
-        ),
+        width: kMediaWidth - (inMediaBubble ? 0 : 14),
+        padding: inMediaBubble
+            ? const EdgeInsets.fromLTRB(8, 7, 8, 2)
+            : const EdgeInsets.only(top: 1),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.only(top: 1),
@@ -148,6 +151,9 @@ class ImageBubble extends StatefulWidget {
   /// Painted on the photo's bottom edge (time and ticks).
   final Widget? stamp;
 
+  /// The same, for when there is no photo to paint it on.
+  final Widget? stampBelow;
+
   const ImageBubble({
     super.key,
     this.url,
@@ -157,6 +163,7 @@ class ImageBubble extends StatefulWidget {
     required this.sentAt,
     required this.missing,
     this.stamp,
+    this.stampBelow,
   });
 
   /// Photos already sized, so scrolling back doesn't flash or jump.
@@ -187,7 +194,9 @@ class _ImageBubbleState extends State<ImageBubble> {
 
   void _start() {
     if (!_hasUrl) return;
-    _photo = ImageBubble._known[widget.url!];
+    // Android may have cleared the cache folder in the meantime.
+    final known = ImageBubble._known[widget.url!];
+    _photo = known != null && known.file.existsSync() ? known : null;
     if (_photo == null) _load();
   }
 
@@ -246,19 +255,21 @@ class _ImageBubbleState extends State<ImageBubble> {
           icon: Icons.photo_camera_rounded,
           title: 'Photo',
           detail: widget.missing,
-          outgoing: widget.outgoing);
+          outgoing: widget.outgoing,
+          inMediaBubble: true);
     }
     if (_failure != null) {
-      return NoteCard(
+      return _withStampBelow(NoteCard(
           icon: Icons.photo_camera_rounded,
           title: 'Photo load nahi hui',
           detail: failureText(_failure!, sentAt: widget.sentAt),
           outgoing: widget.outgoing,
-          onRetry: _retry);
+          onRetry: _retry,
+          inMediaBubble: true));
     }
     final photo = _photo;
     if (photo == null) {
-      return ClipRRect(
+      return _withStampBelow(ClipRRect(
         borderRadius: BorderRadius.circular(14),
         child: Container(
           width: kMediaWidth,
@@ -273,7 +284,7 @@ class _ImageBubbleState extends State<ImageBubble> {
                 color: widget.outgoing ? cc.outText : null),
           ),
         ),
-      );
+      ));
     }
     final height = (kMediaWidth / photo.ratio).clamp(110.0, 340.0);
     return GestureDetector(
@@ -297,6 +308,14 @@ class _ImageBubbleState extends State<ImageBubble> {
             cacheWidth: (math.max(kMediaWidth, height * photo.ratio) * dpr)
                 .round()
                 .clamp(1, 2000),
+            frameBuilder: (_, child, frame, sync) => ColoredBox(
+              color: widget.outgoing ? cc.outInset : cc.subtle,
+              child: AnimatedOpacity(
+                opacity: sync || frame != null ? 1 : 0,
+                duration: Duration(milliseconds: sync ? 0 : 160),
+                child: child,
+              ),
+            ),
             errorBuilder: (_, __, ___) => SizedBox(
               width: kMediaWidth,
               height: height,
@@ -307,6 +326,16 @@ class _ImageBubbleState extends State<ImageBubble> {
       ),
     );
   }
+
+  Widget _withStampBelow(Widget child) => widget.stampBelow == null
+      ? child
+      : Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          child,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 4, 5, 2),
+            child: widget.stampBelow,
+          ),
+        ]);
 
   Widget _frame(Widget image) => ClipRRect(
         borderRadius: BorderRadius.circular(14),
@@ -413,7 +442,8 @@ class VideoBubble extends StatelessWidget {
           icon: Icons.videocam_rounded,
           title: 'Video',
           detail: missing,
-          outgoing: outgoing);
+          outgoing: outgoing,
+          inMediaBubble: true);
     }
     return _OpenOnTap(
       url: url!,

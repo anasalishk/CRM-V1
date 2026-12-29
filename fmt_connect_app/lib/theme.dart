@@ -14,7 +14,9 @@ class Fmt {
   static const coral = Color(0xFFE5484D);
   static const saffron = Color(0xFFF5A524);
   static const lilac = Color(0xFF8B5CF6);
-  static const readTick = Color(0xFF7DD3FC);
+  
+  /// Seen ticks: sky blue would vanish on the blue bubble.
+  static const readTick = Color(0xFF5CF2D6);
 
   // Dark surfaces — navy-tinted FMT ink, not grey.
   static const night = Color(0xFF0B1220);
@@ -168,11 +170,25 @@ ThemeData buildTheme(Brightness brightness) {
     error: Fmt.coral,
   );
 
+  // Material spaces body text for Roboto; Poppins is already wide.
+  const tight = TextStyle(letterSpacing: 0);
+
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     brightness: brightness,
     fontFamily: 'Poppins',
+    textTheme: const TextTheme(
+      titleLarge: tight,
+      titleMedium: tight,
+      titleSmall: tight,
+      bodyLarge: tight,
+      bodyMedium: tight,
+      bodySmall: tight,
+      labelLarge: tight,
+      labelMedium: tight,
+      labelSmall: tight,
+    ),
     scaffoldBackgroundColor: cc.sheet,
     splashFactory: InkSparkle.splashFactory,
     extensions: [cc],
@@ -258,6 +274,30 @@ ThemeData buildTheme(Brightness brightness) {
       contentTextStyle:
           const TextStyle(fontFamily: 'Poppins', color: Colors.white),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        side: WidgetStatePropertyAll(BorderSide(color: cc.divider)),
+        shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+        backgroundColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? (dark ? Fmt.nightRaised : Fmt.ink)
+                : Colors.transparent),
+        foregroundColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected) ? Colors.white : cc.meta),
+        textStyle: const WidgetStatePropertyAll(TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500)),
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      titleTextStyle: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: cc.inText),
     ),
     dividerTheme: DividerThemeData(color: cc.divider, thickness: 1, space: 1),
   );
