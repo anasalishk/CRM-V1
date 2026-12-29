@@ -151,7 +151,9 @@ final _threads = <String, List<Map<String, dynamic>>>{
   ],
 };
 
-http.Response _json(Object body) => http.Response(jsonEncode(body), 200,
+http.Response _json(http.Request r, Object body) => http.Response(
+    jsonEncode(body), 200,
+    request: r,
     headers: {'content-type': 'application/json; charset=utf-8'});
 
 Future<http.Response> _rest(http.Request r) async {
@@ -159,17 +161,17 @@ Future<http.Response> _rest(http.Request r) async {
   final q = r.url.queryParameters;
   switch (table) {
     case 'conversations':
-      return _json(_conversations);
+      return _json(r, _conversations);
     case 'contacts':
-      return _json(_contacts);
+      return _json(r, _contacts);
     case 'messages':
       final id = (q['conversation_id'] ?? '').replaceFirst('eq.', '');
       final all = (_threads[id] ?? const []).reversed.toList();
-      return _json(q.containsKey('sender_type')
+      return _json(r, q.containsKey('sender_type')
           ? all.where((m) => m['sender_type'] == _customer).take(1).toList()
           : all);
     default:
-      return _json(<Object>[]);
+      return _json(r, <Object>[]);
   }
 }
 
