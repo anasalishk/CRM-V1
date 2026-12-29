@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models.dart';
 import '../services/api.dart';
+import '../services/phonebook.dart';
 import '../services/repo.dart';
 import '../theme.dart';
 import '../util/format.dart';
@@ -41,7 +42,8 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends State<ChatScreen>
+    with PhonebookAware<ChatScreen> {
   static const _pageSize = 40;
   static const _quickEmojis = ['👍', '❤️', '😂', '😮', '🙏', '🎉'];
 
@@ -167,6 +169,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _subscribe() {
+    if (!Repo.live) return;
     final sb = Supabase.instance.client;
     final filter = PostgresChangeFilter(
       type: PostgresChangeFilterType.eq,
@@ -478,14 +481,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 setState(() => _replyTo = m);
               },
             ),
-          if ((m.contentText ?? '').isNotEmpty)
+          if (m.displayText.isNotEmpty)
             ListTile(
               leading: const Icon(Icons.copy_rounded),
-              title: const Text('Copy text'),
+              title: const Text('Text copy karein'),
               onTap: () {
                 Navigator.pop(ctx);
-                Clipboard.setData(ClipboardData(text: m.contentText!));
-                toast(context, 'Copy ho gaya');
+                Clipboard.setData(ClipboardData(text: m.displayText));
+                toast(context, 'Text copy ho gaya');
               },
             ),
           if (m.status == 'failed' && m.isTemp && m.contentType == 'text')
@@ -584,8 +587,10 @@ class _ChatScreenState extends State<ChatScreen> {
       backgroundColor: cc.wallpaper,
       appBar: AppBar(
         titleSpacing: 0,
-        leadingWidth: 44,
+        toolbarHeight: 66,
+        leadingWidth: 48,
         leading: IconButton(
+          tooltip: 'Wapas',
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.maybePop(context),
         ),
@@ -601,9 +606,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     name: name,
                     url: conv.contact?.avatarUrl,
                     seed: conv.contactId,
-                    size: 40),
+                    size: 42),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -612,24 +617,35 @@ class _ChatScreenState extends State<ChatScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600)),
+                            fontSize: 16.5,
+                            height: 1.3,
+                            fontWeight: FontWeight.w600)),
                     Row(children: [
-                      Icon(
-                        open ? Icons.timer_outlined : Icons.timer_off_outlined,
-                        size: 12,
-                        color: open ? Fmt.mint : Fmt.saffron,
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: _loading
+                              ? cc.headerMuted
+                              : open
+                                  ? Fmt.mint
+                                  : Fmt.saffron,
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                      const SizedBox(width: 3),
+                      const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          _loading ? 'Loading…' : windowLabel(_lastCustomerAt),
+                          _loading
+                              ? 'Messages aa rahe hain…'
+                              : windowLabel(_lastCustomerAt),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                            color: open ? Fmt.mint : Fmt.saffron,
-                          ),
+                              fontSize: 12,
+                              height: 1.4,
+                              fontWeight: FontWeight.w400,
+                              color: cc.headerMuted),
                         ),
                       ),
                     ]),
@@ -641,7 +657,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         actions: [
           PopupMenuButton<String>(
-            tooltip: 'Status',
+            tooltip: 'Chat ka status badlein',
             onSelected: _changeStatus,
             position: PopupMenuPosition.under,
             shape: RoundedRectangleBorder(
@@ -662,20 +678,15 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
             ],
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: StatusPill(status: conv.status),
+              padding: const EdgeInsets.fromLTRB(8, 12, 16, 12),
+              child: StatusPill(status: conv.status, onInk: true),
             ),
-          ),
-          IconButton(
-            tooltip: 'Contact info',
-            icon: const Icon(Icons.info_outline_rounded),
-            onPressed: _openInfo,
           ),
         ],
       ),
       body: Column(children: [
         if (conv.aiPaused == false && _messages.any((m) => m.aiGenerated))
-          _AiStrip(),
+          const _AiStrip(),
         Expanded(
           child: ChatWallpaper(
             child: Stack(children: [
@@ -697,8 +708,9 @@ class _ChatScreenState extends State<ChatScreen> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.15),
-                                blurRadius: 8),
+                                color: Fmt.ink.withValues(alpha: 0.16),
+                                blurRadius: 10,
+                                offset: const Offset(0, 2)),
                           ],
                         ),
                         child: Icon(Icons.keyboard_double_arrow_down_rounded,
@@ -717,7 +729,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             ),
                             child: Text('$_newWhileUp',
                                 style: const TextStyle(
-                                    color: Colors.white,
+                                    color: Fmt.ink,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700)),
                           ),
@@ -760,13 +772,13 @@ class _ChatScreenState extends State<ChatScreen> {
       return Center(
         child: Container(
           margin: const EdgeInsets.all(30),
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           decoration: BoxDecoration(
             color: ChatColors.of(context).dateChip,
             borderRadius: BorderRadius.circular(16),
           ),
           child: const Text(
-            'Abhi tak koi message nahi.\nTemplate bhej kar baat shuru karein.',
+            'Abhi koi message nahi hai.\nTemplate bhej kar baat shuru karein.',
             textAlign: TextAlign.center,
           ),
         ),
@@ -789,7 +801,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : _EncryptionNote(),
+                  : _StartNote(),
             ),
           );
         }
@@ -851,40 +863,37 @@ class _DateChip extends StatelessWidget {
   }
 }
 
-class _EncryptionNote extends StatelessWidget {
+class _StartNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cc = ChatColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: Fmt.saffron.withValues(alpha: 0.14),
+        color: cc.dateChip,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.lock_outline_rounded, size: 13, color: cc.meta),
-        const SizedBox(width: 6),
-        Text('Conversation ki shuruaat',
-            style: TextStyle(fontSize: 12, color: cc.meta)),
-      ]),
+      child: Text('Chat yahan se shuru hui',
+          style: TextStyle(fontSize: 12, color: cc.meta)),
     );
   }
 }
 
 class _AiStrip extends StatelessWidget {
+  const _AiStrip();
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      color: Fmt.lilac.withValues(alpha: 0.12),
+      color: ChatColors.of(context).headerField,
       child: const Row(children: [
-        Icon(Icons.auto_awesome_rounded, size: 15, color: Fmt.lilac),
-        SizedBox(width: 6),
+        Icon(Icons.auto_awesome_rounded, size: 15, color: Colors.white70),
+        SizedBox(width: 8),
         Expanded(
-          child: Text('AI auto-reply is chat mein active hai',
-              style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w500, color: Fmt.lilac)),
+          child: Text('Is chat mein AI auto-reply chalu hai',
+              style: TextStyle(fontSize: 12.5, color: Colors.white70)),
         ),
       ]),
     );

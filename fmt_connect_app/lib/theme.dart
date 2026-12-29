@@ -8,28 +8,41 @@ class Fmt {
   static const orange = Color(0xFFF97316);
   static const orangeF = Color(0xFFFF7A1F);
   static const ink = Color(0xFF0F172A);
-  static const paper = Color(0xFFFAF8F5);
+  static const inkRaised = Color(0xFF1D2840);
+  static const mist = Color(0xFFF3F5FA);
   static const mint = Color(0xFF10B981);
   static const coral = Color(0xFFE5484D);
   static const saffron = Color(0xFFF5A524);
   static const lilac = Color(0xFF8B5CF6);
-  static const readTick = Color(0xFF38BDF8);
+  static const readTick = Color(0xFF7DD3FC);
 
   // Dark surfaces — navy-tinted FMT ink, not grey.
   static const night = Color(0xFF0B1220);
   static const nightCard = Color(0xFF131C2E);
-  static const nightRaised = Color(0xFF1A2438);
+  static const nightRaised = Color(0xFF1C273D);
 }
 
-/// Colours that differ between light and dark and are used all over the
-/// chat UI. Read with `ChatColors.of(context)`.
+/// Colours that differ between light and dark. Read with
+/// `ChatColors.of(context)`.
 class ChatColors extends ThemeExtension<ChatColors> {
+  /// Ink band at the top of every screen, and what sits on it.
+  final Color header;
+  final Color headerField;
+  final Color headerMuted;
+
+  /// The sheet the content lies on, and the page behind grouped cards.
+  final Color sheet;
+  final Color page;
+
   final Color wallpaper;
-  final Color wallpaperDot;
+  final String doodle;
   final Color inBubble;
   final Color inText;
   final Color outBubble;
   final Color outText;
+
+  /// Quotes, files and buttons inside a sent bubble.
+  final Color outInset;
   final Color meta;
   final Color outMeta;
   final Color dateChip;
@@ -37,52 +50,76 @@ class ChatColors extends ThemeExtension<ChatColors> {
   final Color subtle;
   final Color divider;
 
+  /// Orange that stays readable as small text.
+  final Color accentText;
+
   const ChatColors({
+    required this.header,
+    required this.headerField,
+    required this.headerMuted,
+    required this.sheet,
+    required this.page,
     required this.wallpaper,
-    required this.wallpaperDot,
+    required this.doodle,
     required this.inBubble,
     required this.inText,
     required this.outBubble,
     required this.outText,
+    required this.outInset,
     required this.meta,
     required this.outMeta,
     required this.dateChip,
     required this.composer,
     required this.subtle,
     required this.divider,
+    required this.accentText,
   });
 
   static ChatColors of(BuildContext context) =>
       Theme.of(context).extension<ChatColors>()!;
 
   static const light = ChatColors(
-    wallpaper: Color(0xFFF3EFE9),
-    wallpaperDot: Color(0x141A56DB),
+    header: Fmt.ink,
+    headerField: Fmt.inkRaised,
+    headerMuted: Color(0xFFA3AEC4),
+    sheet: Colors.white,
+    page: Fmt.mist,
+    wallpaper: Color(0xFFE9EEF8),
+    doodle: 'assets/wallpaper/doodle_light.png',
     inBubble: Colors.white,
     inText: Fmt.ink,
-    outBubble: Color(0xFFDCE8FF),
-    outText: Fmt.ink,
-    meta: Color(0xFF7B8394),
-    outMeta: Color(0xFF5B6C8F),
-    dateChip: Color(0xF2FFFFFF),
+    outBubble: Fmt.blue,
+    outText: Colors.white,
+    outInset: Color(0x29FFFFFF),
+    meta: Color(0xFF667085),
+    outMeta: Color(0xFFD3E0FF),
+    dateChip: Color(0xF5FFFFFF),
     composer: Colors.white,
-    subtle: Color(0xFFF1EEE9),
-    divider: Color(0xFFECE8E2),
+    subtle: Color(0xFFF0F3F9),
+    divider: Color(0xFFE7EBF3),
+    accentText: Color(0xFFBF4F06),
   );
 
   static const dark = ChatColors(
+    header: Fmt.nightCard,
+    headerField: Fmt.nightRaised,
+    headerMuted: Color(0xFF94A0B8),
+    sheet: Fmt.night,
+    page: Fmt.night,
     wallpaper: Color(0xFF0A101C),
-    wallpaperDot: Color(0x1A7FA6F5),
+    doodle: 'assets/wallpaper/doodle_dark.png',
     inBubble: Fmt.nightRaised,
     inText: Color(0xFFE8ECF4),
-    outBubble: Color(0xFF1E3F8A),
+    outBubble: Color(0xFF2350B8),
     outText: Colors.white,
-    meta: Color(0xFF8A94A8),
-    outMeta: Color(0xFFB4C6EE),
-    dateChip: Color(0xF21A2438),
+    outInset: Color(0x24FFFFFF),
+    meta: Color(0xFF94A0B8),
+    outMeta: Color(0xFFC4D4FB),
+    dateChip: Color(0xF21C273D),
     composer: Fmt.nightCard,
     subtle: Fmt.nightRaised,
-    divider: Color(0xFF1F2A40),
+    divider: Color(0xFF202B42),
+    accentText: Color(0xFFFFA05C),
   );
 
   @override
@@ -95,23 +132,39 @@ class ChatColors extends ThemeExtension<ChatColors> {
   }
 }
 
+/// Status bar sits on the ink header, so its icons are always light. The
+/// navigation bar follows the theme.
+SystemUiOverlayStyle overlayStyle(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+    systemNavigationBarColor: dark ? Fmt.nightCard : Colors.white,
+    systemNavigationBarIconBrightness:
+        dark ? Brightness.light : Brightness.dark,
+  );
+}
+
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
+  final cc = dark ? ChatColors.dark : ChatColors.light;
   final scheme = ColorScheme.fromSeed(
     seedColor: Fmt.blue,
     brightness: brightness,
   ).copyWith(
-    primary: dark ? const Color(0xFF6E9BFF) : Fmt.blue,
-    onPrimary: Colors.white,
+    primary: dark ? const Color(0xFF7BA4FF) : Fmt.blue,
+    onPrimary: dark ? Fmt.ink : Colors.white,
     secondary: Fmt.orange,
     onSecondary: Colors.white,
-    surface: dark ? Fmt.night : Fmt.paper,
-    onSurface: dark ? const Color(0xFFE8ECF4) : Fmt.ink,
-    surfaceContainerHighest: dark ? Fmt.nightRaised : const Color(0xFFF1EEE9),
+    surface: cc.sheet,
+    onSurface: cc.inText,
+    onSurfaceVariant: cc.meta,
+    surfaceContainerHighest: cc.subtle,
     surfaceContainerHigh: dark ? Fmt.nightCard : Colors.white,
     surfaceContainer: dark ? Fmt.nightCard : Colors.white,
     surfaceContainerLow: dark ? Fmt.nightCard : Colors.white,
-    outlineVariant: dark ? const Color(0xFF243049) : const Color(0xFFE6E1DA),
+    outlineVariant: cc.divider,
     error: Fmt.coral,
   );
 
@@ -120,44 +173,50 @@ ThemeData buildTheme(Brightness brightness) {
     colorScheme: scheme,
     brightness: brightness,
     fontFamily: 'Poppins',
-    scaffoldBackgroundColor: scheme.surface,
+    scaffoldBackgroundColor: cc.sheet,
     splashFactory: InkSparkle.splashFactory,
-    extensions: [dark ? ChatColors.dark : ChatColors.light],
+    extensions: [cc],
   );
+
+  OutlineInputBorder field(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: color, width: width),
+      );
 
   return base.copyWith(
     appBarTheme: AppBarTheme(
-      backgroundColor: scheme.surface,
-      foregroundColor: scheme.onSurface,
+      backgroundColor: cc.header,
+      foregroundColor: Colors.white,
       elevation: 0,
-      scrolledUnderElevation: 0.5,
+      scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
-      titleTextStyle: TextStyle(
+      titleTextStyle: const TextStyle(
         fontFamily: 'Poppins',
         fontSize: 19,
         fontWeight: FontWeight.w600,
-        color: scheme.onSurface,
+        color: Colors.white,
       ),
-      systemOverlayStyle: dark
-          ? SystemUiOverlayStyle.light.copyWith(
-              statusBarColor: Colors.transparent,
-              systemNavigationBarColor: Fmt.night,
-            )
-          : SystemUiOverlayStyle.dark.copyWith(
-              statusBarColor: Colors.transparent,
-              systemNavigationBarColor: Colors.white,
-            ),
+      systemOverlayStyle: overlayStyle(brightness),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: dark ? Fmt.nightCard : Colors.white,
-      indicatorColor: (dark ? const Color(0xFF6E9BFF) : Fmt.blue)
-          .withValues(alpha: 0.14),
+      indicatorColor: scheme.primary.withValues(alpha: dark ? 0.2 : 0.1),
       surfaceTintColor: Colors.transparent,
-      height: 66,
+      height: 68,
+      iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+            size: 24,
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : cc.meta,
+          )),
       labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
             fontFamily: 'Poppins',
             fontSize: 12,
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : cc.meta,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w600
                 : FontWeight.w500,
@@ -165,23 +224,19 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: dark ? Fmt.nightRaised : Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: scheme.outlineVariant),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: scheme.outlineVariant),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: scheme.primary, width: 1.6),
-      ),
+      fillColor: cc.subtle,
+      hintStyle: TextStyle(color: cc.meta, fontSize: 14.5),
+      prefixIconColor: cc.meta,
+      suffixIconColor: cc.meta,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      border: field(Colors.transparent),
+      enabledBorder: field(Colors.transparent),
+      focusedBorder: field(scheme.primary, 1.6),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        backgroundColor: Fmt.blue,
+        foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: const TextStyle(
@@ -192,6 +247,7 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: dark ? Fmt.nightCard : Colors.white,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
+      dragHandleColor: cc.divider,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -203,10 +259,6 @@ ThemeData buildTheme(Brightness brightness) {
           const TextStyle(fontFamily: 'Poppins', color: Colors.white),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
-    dividerTheme: DividerThemeData(
-      color: dark ? ChatColors.dark.divider : ChatColors.light.divider,
-      thickness: 1,
-      space: 1,
-    ),
+    dividerTheme: DividerThemeData(color: cc.divider, thickness: 1, space: 1),
   );
 }

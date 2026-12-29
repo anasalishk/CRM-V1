@@ -104,8 +104,8 @@ class _ContactInfoState extends State<_ContactInfo> {
           const SizedBox(height: 12),
           Text(c.displayName,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
-          if (c.phone.isNotEmpty && c.name != null && c.name!.trim().isNotEmpty)
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+          if (c.phone.isNotEmpty && c.hasName)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(c.prettyPhone,
@@ -127,7 +127,7 @@ class _ContactInfoState extends State<_ContactInfo> {
             action(Icons.call_rounded, 'Call',
                 digits.isEmpty ? null : () => launchUrl(Uri.parse('tel:+$digits'))),
             const SizedBox(width: 10),
-            action(Icons.copy_rounded, 'Copy number', digits.isEmpty
+            action(Icons.copy_rounded, 'Number copy', digits.isEmpty
                 ? null
                 : () {
                     Clipboard.setData(ClipboardData(text: '+$digits'));
@@ -156,7 +156,7 @@ class _ContactInfoState extends State<_ContactInfo> {
             const SizedBox(height: 20),
             Align(
               alignment: Alignment.centerLeft,
-              child: Text('Conversation status',
+              child: Text('Chat ka status',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -185,8 +185,15 @@ class _ContactInfoState extends State<_ContactInfo> {
             ),
           ],
           const SizedBox(height: 14),
-          row(Icons.phone_outlined, 'Phone', c.phone.isEmpty ? null : c.prettyPhone),
-          row(Icons.alternate_email_rounded, 'Email', c.email),
+          row(
+              Icons.badge_outlined,
+              'CRM mein naam',
+              c.savedName != null && c.savedName != c.crmName
+                  ? c.crmName
+                  : null),
+          row(Icons.phone_outlined, 'Phone',
+              c.phone.isEmpty ? null : c.prettyPhone),
+          row(Icons.mail_outline_rounded, 'Email', c.email),
           row(Icons.business_outlined, 'Company', c.company),
           row(Icons.alternate_email, 'WhatsApp username',
               c.waUsername == null ? null : '@${c.waUsername}'),

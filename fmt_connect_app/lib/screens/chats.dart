@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models.dart';
+import '../services/phonebook.dart';
 import '../services/repo.dart';
 import '../theme.dart';
 import '../util/format.dart';
+import '../util/placeholder.dart';
 import '../widgets/common.dart';
 import 'chat.dart';
 
@@ -17,7 +19,8 @@ class ChatsScreen extends StatefulWidget {
   State<ChatsScreen> createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen> {
+class _ChatsScreenState extends State<ChatsScreen>
+    with PhonebookAware<ChatsScreen> {
   static const _page = 30;
   static const _filters = [
     ('all', 'All'),
@@ -49,6 +52,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
         _loadMore();
       }
     });
+    if (!Repo.live) return;
     _channel = Supabase.instance.client
         .channel('chats-list')
         .onPostgresChanges(
@@ -89,7 +93,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Chats load nahi hui. Neeche kheench ke dobara try karein.';
+        _error = 'Internet check karein, phir list ko neeche kheench kar refresh karein.';
       });
     }
   }
@@ -187,7 +191,6 @@ class _ChatsScreenState extends State<ChatsScreen> {
       _items.clear();
       _load();
     });
-    setState(() {});
   }
 
   Future<void> _open(Conversation c) async {
@@ -217,7 +220,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
           for (final s in const ['open', 'pending', 'closed'])
             ListTile(
               leading: Icon(Icons.circle, size: 14, color: StatusPill.colorFor(s)),
-              title: Text('Mark as ${StatusPill.labelFor(s)}'),
+              title: Text('${StatusPill.labelFor(s)} mark karein'),
               trailing: c.status == s
                   ? Icon(Icons.check_rounded,
                       color: Theme.of(context).colorScheme.primary)
@@ -235,7 +238,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
           if (c.unreadCount > 0)
             ListTile(
               leading: const Icon(Icons.mark_chat_read_outlined),
-              title: const Text('Mark as read'),
+              title: const Text('Read mark karein'),
               onTap: () {
                 Navigator.pop(ctx);
                 setState(() => c.unreadCount = 0);
@@ -250,153 +253,64 @@ class _ChatsScreenState extends State<ChatsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final cc = ChatColors.of(context);
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
+    return SheetPage(
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
         child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 12, 4),
-            child: Row(children: [
-              const FmtLogo(size: 24),
-              const Spacer(),
-              IconButton(
-                tooltip: 'Refresh',
-                onPressed: _load,
-                icon: const Icon(Icons.refresh_rounded),
-              ),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-            child: TextField(
-              controller: _searchCtrl,
-              onChanged: _onSearch,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Naam, number ya company search karein',
-                hintStyle: TextStyle(
-                    fontSize: 14, color: cs.onSurface.withValues(alpha: 0.45)),
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _searchCtrl.text.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                          _onSearch('');
-                        },
-                      ),
-                fillColor: cc.subtle,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide.none),
-                enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide.none),
-                focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide(color: cs.primary, width: 1.4)),
-              ),
+          Row(children: [
+            const FmtLogo(size: 25, onDark: true),
+            const Spacer(),
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: _load,
+              icon: Icon(Icons.refresh_rounded, color: cc.headerMuted),
             ),
+          ]),
+          const SizedBox(height: 10),
+          HeaderSearch(
+            controller: _searchCtrl,
+            hint: 'Naam ya number search karein',
+            onChanged: _onSearch,
           ),
-          SizedBox(
-            height: 40,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              scrollDirection: Axis.horizontal,
-              itemCount: _filters.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final (key, label) = _filters[i];
-                final sel = key == _filter;
-                return GestureDetector(
-                  onTap: () => _setFilter(key),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: sel ? cs.primary.withValues(alpha: 0.13) : cc.subtle,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                          color: sel
-                              ? cs.primary.withValues(alpha: 0.35)
-                              : Colors.transparent),
-                    ),
-                    child: Text(label,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
-                          color: sel
-                              ? cs.primary
-                              : cs.onSurface.withValues(alpha: 0.7),
-                        )),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 6),
-          Expanded(child: _body(cs)),
         ]),
       ),
+      body: Column(children: [
+        FilterRow(options: _filters, selected: _filter, onSelect: _setFilter),
+        Expanded(child: _body()),
+      ]),
     );
   }
 
-  Widget _body(ColorScheme cs) {
+  Widget _body() {
+    final cs = Theme.of(context).colorScheme;
     if (_loading) return const _ListSkeleton();
-    if (_error != null && _items.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(children: [
-          const SizedBox(height: 120),
-          Icon(Icons.wifi_off_rounded,
-              size: 46, color: cs.onSurface.withValues(alpha: 0.3)),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40),
-            child: Text(_error!,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: cs.onSurface.withValues(alpha: 0.6))),
-          ),
-        ]),
-      );
-    }
     if (_items.isEmpty) {
+      final searching = _searchCtrl.text.trim().isNotEmpty;
       return RefreshIndicator(
         onRefresh: _load,
-        child: ListView(children: [
-          const SizedBox(height: 110),
-          Center(
-            child: Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                color: cs.primary.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.forum_outlined, size: 40, color: cs.primary),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Center(
-            child: Text(
-                _searchCtrl.text.isNotEmpty
-                    ? 'Koi match nahi mila'
-                    : 'Yahan koi chat nahi hai',
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w600)),
-          ),
-          const SizedBox(height: 4),
-          Center(
-            child: Text('Naye messages yahan turant dikhenge',
-                style: TextStyle(
-                    fontSize: 13, color: cs.onSurface.withValues(alpha: 0.55))),
-          ),
-        ]),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            if (_error != null)
+              EmptyNote(
+                  icon: Icons.wifi_off_rounded,
+                  title: 'Chats load nahi hui',
+                  detail: _error!)
+            else if (searching)
+              const EmptyNote(
+                  icon: Icons.search_off_rounded,
+                  title: 'Is naam ya number ki chat nahi mili',
+                  detail: 'Spelling dekhein, ya number ke aakhri 5 ank likhein')
+            else
+              EmptyNote(
+                  icon: Icons.forum_outlined,
+                  title: _filter == 'all'
+                      ? 'Abhi koi chat nahi hai'
+                      : 'Is filter mein koi chat nahi hai',
+                  detail: 'Naya message aate hi yahan dikhega'),
+          ],
+        ),
       );
     }
     return RefreshIndicator(
@@ -443,16 +357,18 @@ class _ChatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final cc = ChatColors.of(context);
     final c = conversation;
     final name = c.contact?.displayName ?? 'Unknown';
     final unread = c.unreadCount > 0;
-    final preview = previewText(c.lastMessageText);
+    final note = noteFor(c.lastMessageText);
+    final preview = note?.title ?? previewText(c.lastMessageText);
+    final previewColor = unread ? cc.inText : cc.meta;
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 11, 16, 11),
         child: Row(children: [
           Hero(
             tag: 'avatar-${c.id}',
@@ -460,43 +376,49 @@ class _ChatTile extends StatelessWidget {
                 name: name,
                 url: c.contact?.avatarUrl,
                 seed: c.contactId,
-                size: 52),
+                size: 54),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Expanded(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: unread ? FontWeight.w700 : FontWeight.w600,
-                        color: cs.onSurface,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
+                          color: cc.inText,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    listTime(c.lastMessageAt),
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: unread ? FontWeight.w600 : FontWeight.w400,
-                      color: unread
-                          ? Fmt.orange
-                          : cs.onSurface.withValues(alpha: 0.5),
+                    const SizedBox(width: 10),
+                    Text(
+                      listTime(c.lastMessageAt),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: unread ? FontWeight.w600 : FontWeight.w400,
+                        color: unread ? cc.accentText : cc.meta,
+                      ),
                     ),
-                  ),
-                ]),
-                const SizedBox(height: 3),
+                  ],
+                ),
+                const SizedBox(height: 2),
                 Row(children: [
                   if (c.status != 'open') ...[
                     StatusPill(status: c.status, dense: true),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 7),
+                  ],
+                  if (note != null) ...[
+                    Icon(note.icon, size: 16, color: cc.meta),
+                    const SizedBox(width: 5),
                   ],
                   Expanded(
                     child: Text(
@@ -504,16 +426,14 @@ class _ChatTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 13.5,
-                        color: unread
-                            ? cs.onSurface.withValues(alpha: 0.85)
-                            : cs.onSurface.withValues(alpha: 0.55),
+                        fontSize: 14,
+                        color: previewColor,
                         fontWeight: unread ? FontWeight.w500 : FontWeight.w400,
                       ),
                     ),
                   ),
                   if (unread) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Container(
                       constraints:
                           const BoxConstraints(minWidth: 22, minHeight: 22),
@@ -526,8 +446,9 @@ class _ChatTile extends StatelessWidget {
                       child: Text(
                         c.unreadCount > 99 ? '99+' : '${c.unreadCount}',
                         style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.5,
+                            color: Fmt.ink,
+                            fontSize: 12,
+                            height: 1.2,
                             fontWeight: FontWeight.w700),
                       ),
                     ),

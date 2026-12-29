@@ -26,14 +26,14 @@ class Api {
 
   static SupabaseClient get _sb => Supabase.instance.client;
 
-  static Future<Session> _freshSession() async {
+  static Future<Session> _freshSession({bool force = false}) async {
     var session = _sb.auth.currentSession;
     if (session == null) throw ApiException('Session khatam ho gaya — dobara login karein');
     // Refresh here (not on the server) so the server never rotates the
     // refresh token out from under the app.
     final exp = _expiresAt(session);
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    if (exp - now < 120) {
+    if (force || exp - now < 120) {
       final res = await _sb.auth.refreshSession();
       session = res.session ?? _sb.auth.currentSession;
       if (session == null) throw ApiException('Session refresh nahi hua');
@@ -160,12 +160,34 @@ class Api {
       });
   }
 
-  /// Media URLs are normally absolute Storage URLs; a few older inbound
-  /// rows point at the app's `/api/whatsapp/media/<id>` proxy instead.
+  /// Media URLs are absolute Storage URLs, or `/api/whatsapp/media/<id>` on
+  /// the web app when the file could not be copied to Storage.
   static String resolveUrl(String url) {
     if (url.startsWith('http')) return url;
     final base = AppSettings.instance.apiBase;
     return base.isEmpty ? url : '$base$url';
+  }
+
+  static bool isOwnServer(Uri uri) {
+    final base = Uri.tryParse(AppSettings.instance.apiBase);
+    return base != null &&
+        base.host.isNotEmpty &&
+        uri.scheme == base.scheme &&
+        uri.host == base.host &&
+        uri.port == base.port;
+  }
+
+  /// The web app only hands out media to a signed-in member, so those
+  /// requests need the login cookie. Every other host gets no headers — the
+  /// session must never leave our own server.
+  static Future<Map<String, String>> mediaHeaders(Uri uri,
+      {bool refresh = false}) async {
+    if (!isOwnServer(uri)) return const {};
+    final session = await _freshSession(force: refresh);
+    return {
+      'Cookie': _cookieHeader(session),
+      'Authorization': 'Bearer ${session.accessToken}',
+    };
   }
 
   static Future<void> react(String messageId, String emoji) async {

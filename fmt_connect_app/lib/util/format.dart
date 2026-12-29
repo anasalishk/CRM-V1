@@ -29,13 +29,13 @@ String dayLabel(DateTime t) {
 
 /// Remaining time in WhatsApp's 24h customer-service window.
 String windowLabel(DateTime? lastCustomer) {
-  if (lastCustomer == null) return 'No customer message';
+  if (lastCustomer == null) return 'Customer ne abhi message nahi kiya';
   final left = lastCustomer.add(const Duration(hours: 24)).difference(DateTime.now());
-  if (left.isNegative) return '24h window closed';
+  if (left.isNegative) return '24 ghante ki window band';
   final h = left.inHours;
   final m = left.inMinutes % 60;
-  if (h > 0) return '${h}h ${m}m left';
-  return '${m}m left';
+  if (h > 0) return 'Reply ke liye ${h}h ${m}m baaki';
+  return 'Reply ke liye ${m}m baaki';
 }
 
 bool windowOpen(DateTime? lastCustomer) =>

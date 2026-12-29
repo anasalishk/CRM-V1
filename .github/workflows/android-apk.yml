@@ -1,9 +1,11 @@
 name: FMT Connect Android APK
 
 # Builds the Flutter app in fmt_connect_app/ and publishes the APK.
-#  - Every push that touches the app → APK as a workflow artifact
-#  - Also updates the "apk-latest" GitHub Release (any branch) so the APK can be
-#    downloaded straight on a phone.
+#  - Every push that touches the app → tests + APK as a workflow artifact
+#  - A push to main or fmt-connect-android also updates the "apk-latest" GitHub
+#    Release, so the APK can be downloaded straight on a phone.
+#  - Any other branch goes to the "apk-preview" Release instead, together with
+#    screenshots, so unfinished work never replaces the APK people install.
 #
 # Optional repo variable (Settings → Secrets and variables → Actions →
 # Variables): FMT_CONNECT_URL = your deployed web app URL, e.g.
@@ -46,7 +48,7 @@ jobs:
       - name: Generate Android project
         run: |
           flutter create --org com.findmytutor --project-name fmt_connect --platforms android .
-          rm -rf test
+          rm -f test/widget_test.dart
           python3 tool/patch_android.py
 
       - name: Dependencies + launcher icon
@@ -56,6 +58,15 @@ jobs:
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Tests
+        run: flutter test test/logic_test.dart
+
+      - name: Screenshots
+        id: shots
+        run: |
+          flutter test --update-goldens test/screenshots_test.dart
+          mkdir -p ../dist && cp test/shots/*.png ../dist/
 
       - name: Build APK
         run: |
@@ -69,14 +80,27 @@ jobs:
           name: FMT-Connect-apk
           path: dist/FMT-Connect.apk
 
-      - name: Publish to "apk-latest" release
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      - name: Publish release
+        if: always() && steps.shots.outcome != 'skipped'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
+          STABLE: ${{ github.ref_name == 'main' || github.ref_name == 'fmt-connect-android' }}
+          BUILD_OK: ${{ job.status == 'success' }}
         run: |
-          gh release delete apk-latest --yes --cleanup-tag || true
-          gh release create apk-latest dist/FMT-Connect.apk \
-            --title "FMT Connect APK (latest)" \
-            --notes "Built from ${GITHUB_SHA::7}. Phone par download karke install karein." \
-            --prerelease --target "$GITHUB_SHA"
+          if [ "$STABLE" = "true" ]; then
+            [ "$BUILD_OK" = "true" ] || exit 0
+            gh release delete apk-latest --yes --cleanup-tag || true
+            gh release create apk-latest dist/FMT-Connect.apk \
+              --title "FMT Connect APK (latest)" \
+              --notes "Built from ${GITHUB_SHA::7}. Phone par download karke install karein." \
+              --prerelease --target "$GITHUB_SHA"
+          else
+            find fmt_connect_app/test -name '*.png' -path '*failures*' -exec cp {} dist/ \; || true
+            [ -n "$(ls dist 2>/dev/null)" ] || exit 0
+            gh release delete apk-preview --yes --cleanup-tag || true
+            gh release create apk-preview dist/* \
+              --title "FMT Connect preview" \
+              --notes "Test build from ${GITHUB_SHA::7}, demo data in screenshots." \
+              --prerelease --target "$GITHUB_SHA"
+          fi

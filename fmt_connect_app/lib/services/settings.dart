@@ -31,6 +31,18 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Show names from the phone's contacts (when the permission is given).
+  bool get usePhonebook => _prefs.getBool('use_phonebook') ?? true;
+
+  set usePhonebook(bool v) {
+    _prefs.setBool('use_phonebook', v);
+    notifyListeners();
+  }
+
+  bool get askedForContacts => _prefs.getBool('asked_contacts') ?? false;
+
+  set askedForContacts(bool v) => _prefs.setBool('asked_contacts', v);
+
   String get apiBase {
     final v = _prefs.getString('api_base') ?? AppConfig.defaultApiBase;
     return normalizeBase(v);

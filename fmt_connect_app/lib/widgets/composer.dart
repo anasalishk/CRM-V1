@@ -147,28 +147,22 @@ class _ComposerState extends State<Composer> {
                   decoration: BoxDecoration(
                     color: cc.composer,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border(
-                      left: BorderSide(
-                        color: widget.replyTo!.outgoing ? Fmt.blue : Fmt.orange,
-                        width: 4,
-                      ),
-                    ),
                   ),
                   child: Row(children: [
+                    Icon(Icons.reply_rounded, size: 20, color: cs.primary),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             widget.replyTo!.outgoing
-                                ? 'Replying to yourself'
-                                : 'Replying to customer',
+                                ? 'Apne message ka reply'
+                                : 'Customer ko reply',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w600,
-                              color: widget.replyTo!.outgoing
-                                  ? Fmt.blue
-                                  : Fmt.orange,
+                              color: cc.inText,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -196,7 +190,7 @@ class _ComposerState extends State<Composer> {
                 borderRadius: BorderRadius.circular(26),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
+                    color: Fmt.ink.withValues(alpha: 0.07),
                     blurRadius: 6,
                     offset: const Offset(0, 1),
                   ),
@@ -206,8 +200,7 @@ class _ComposerState extends State<Composer> {
                 IconButton(
                   tooltip: 'Quick replies',
                   onPressed: _quick,
-                  icon: Icon(Icons.bolt_rounded,
-                      color: Fmt.orange.withValues(alpha: 0.95)),
+                  icon: Icon(Icons.bolt_rounded, color: cc.accentText),
                 ),
                 Expanded(
                   child: TextField(
@@ -247,7 +240,10 @@ class _ComposerState extends State<Composer> {
             ),
           ),
           const SizedBox(width: 6),
-          GestureDetector(
+          Semantics(
+            button: true,
+            label: hasText ? 'Message bhejein' : 'Template chunein',
+            child: GestureDetector(
             onTap: _send,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
@@ -255,35 +251,21 @@ class _ComposerState extends State<Composer> {
               height: 50,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: hasText
-                      ? const [Color(0xFF3B74F0), Fmt.blue]
-                      : const [Color(0xFFFF9A4D), Fmt.orange],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: (hasText ? Fmt.blue : Fmt.orange)
-                        .withValues(alpha: 0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+                color: hasText ? Fmt.blue : Fmt.orange,
               ),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
                 transitionBuilder: (c, a) =>
                     ScaleTransition(scale: a, child: c),
                 child: Icon(
-                  hasText ? Icons.send_rounded : Icons.description_outlined,
+                  hasText ? Icons.send_rounded : Icons.dashboard_customize_rounded,
                   key: ValueKey(hasText),
-                  color: Colors.white,
+                  color: hasText ? Colors.white : Fmt.ink,
                   size: hasText ? 22 : 23,
                 ),
               ),
             ),
-          ),
+          )),
         ]),
       ]),
     );

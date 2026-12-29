@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -48,126 +49,174 @@ class MessageBubble extends StatelessWidget {
       bottomRight: const Radius.circular(18),
     );
 
+    final note = m.note;
+    final words = m.displayText;
     final isMedia = const ['image', 'video'].contains(m.contentType);
     final children = <Widget>[];
 
-    // Labels row (AI / template / WhatsApp app)
+    // Where a message came from, when it isn't plain typing.
     final labels = <Widget>[];
-    if (m.aiGenerated) labels.add(_label('✦ AI reply', Fmt.lilac));
-    if (m.contentType == 'template') {
-      labels.add(_label('Template', Fmt.orange, icon: Icons.description_outlined));
+    if (m.aiGenerated) {
+      labels.add(_label(context, 'AI reply', Icons.auto_awesome_rounded, out));
     }
-    if (m.source == 'business_app') {
-      labels.add(_label('WhatsApp app', Fmt.mint, icon: Icons.phone_android_rounded));
+    if (m.contentType == 'template') {
+      labels.add(_label(
+          context, 'Template', Icons.dashboard_customize_rounded, out));
+    }
+    if (m.source == 'business_app' && out) {
+      labels.add(
+          _label(context, 'Phone se bheja', Icons.phone_android_rounded, out));
     }
     if (m.contentType == 'interactive' && !out) {
-      labels.add(_label('Button reply', Fmt.blue, icon: Icons.reply_rounded));
+      labels.add(_label(
+          context, 'Button dabaya', Icons.smart_button_rounded, out));
     }
     if (labels.isNotEmpty) {
       children.add(Padding(
-        padding: EdgeInsets.fromLTRB(isMedia ? 4 : 0, 0, 0, 5),
-        child: Wrap(spacing: 6, runSpacing: 4, children: labels),
+        padding: EdgeInsets.fromLTRB(isMedia ? 6 : 0, isMedia ? 3 : 0, 0, 5),
+        child: Wrap(spacing: 10, runSpacing: 4, children: labels),
       ));
     }
 
-    if (replyTo != null || m.replyToId != null) {
+    if (m.replyToId != null) {
       children.add(Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: _ReplyQuote(message: replyTo, outgoing: out),
       ));
     }
 
-    // Media
-    String? caption = m.contentText;
+    // Echoes of messages sent from the phone arrive without their file.
+    final missing = m.source == 'business_app'
+        ? 'WhatsApp phone app mein hai. CRM ke paas iski file nahi aayi'
+        : 'Iski file CRM tak nahi pahunchi. WhatsApp phone app mein dekhein';
+    final meta = _Meta(message: m);
+
+    String text = words;
+    var stamped = false;
     switch (m.contentType) {
       case 'image':
+        final hasPhoto = m.localBytes != null || (m.mediaUrl ?? '').isNotEmpty;
+        stamped = hasPhoto && text.isEmpty;
         children.add(ImageBubble(
           url: m.mediaUrl,
           bytes: m.localBytes == null ? null : Uint8List.fromList(m.localBytes!),
           heroTag: 'img-${m.id}',
+          outgoing: out,
+          sentAt: m.createdAt,
+          missing: missing,
+          stamp: stamped ? _Meta(message: m, onPhoto: true) : null,
         ));
         break;
       case 'video':
-        children.add(VideoBubble(url: m.mediaUrl));
+        children.add(VideoBubble(
+            url: m.mediaUrl, mime: m.mediaType, outgoing: out, missing: missing));
         break;
       case 'audio':
-        if (m.mediaUrl != null) {
-          children.add(AudioBubble(url: m.mediaUrl!, outgoing: out));
-        }
-        caption = null;
+        children.add(AudioBubble(
+            url: m.mediaUrl,
+            outgoing: out,
+            sentAt: m.createdAt,
+            missing: missing));
+        text = '';
         break;
       case 'document':
         children.add(DocumentBubble(
-            url: m.mediaUrl, name: m.contentText, outgoing: out));
-        // The filename doubles as the caption — don't print it twice.
-        final fn = m.mediaUrl == null ? '' : fileNameFromUrl(m.mediaUrl!);
-        if (caption != null && (caption == fn || !caption.contains(' '))) {
-          caption = null;
+            url: m.mediaUrl,
+            name: words,
+            mime: m.mediaType,
+            outgoing: out,
+            missing: missing));
+        // The file name doubles as the caption — don't print it twice.
+        if (text == DocumentBubble.titleFor(m.mediaUrl, words, m.mediaType)) {
+          text = '';
         }
         break;
       case 'location':
-        children.add(LocationBubble(text: m.contentText, outgoing: out));
-        caption = null;
+        if (note == null) {
+          children.add(LocationBubble(text: words, outgoing: out));
+          text = '';
+        } else {
+          children.add(NoteCard(
+              icon: note.icon,
+              title: note.title,
+              detail: note.detail,
+              outgoing: out));
+        }
         break;
+      default:
+        if (note != null) {
+          children.add(NoteCard(
+              icon: note.icon,
+              title: note.title,
+              detail: note.detail,
+              outgoing: out));
+        } else if (text.isEmpty) {
+          // Older template rows were stored without their body.
+          final t = m.templateName?.replaceAll('_', ' ').trim() ?? '';
+          text = t.isNotEmpty ? t : 'Khaali message';
+        }
     }
 
-    final meta = _Meta(message: m);
-    final metaWidth = out ? 70.0 : 52.0;
-    final text = caption?.trim() ?? '';
-
+    final metaWidth = out ? 74.0 : 56.0;
     if (text.isNotEmpty) {
       children.add(Padding(
-        padding: EdgeInsets.fromLTRB(isMedia ? 4 : 0, isMedia ? 6 : 0,
-            isMedia ? 4 : 0, 0),
+        padding: EdgeInsets.fromLTRB(
+            isMedia ? 7 : 0, children.isEmpty || !isMedia ? 0 : 7,
+            isMedia ? 5 : 0, isMedia ? 3 : 0),
         child: Stack(children: [
           Text.rich(
             TextSpan(children: [
               TextSpan(text: text),
               WidgetSpan(child: SizedBox(width: metaWidth, height: 10)),
             ]),
-            style: TextStyle(fontSize: 15, height: 1.35, color: fg),
+            style: TextStyle(fontSize: 15, height: 1.4, color: fg),
           ),
-          Positioned(right: 0, bottom: -1, child: meta),
+          Positioned(right: 0, bottom: 0, child: meta),
         ]),
       ));
-    } else {
+    } else if (!stamped) {
       children.add(Padding(
-        padding: const EdgeInsets.only(top: 4, right: 2),
+        padding: EdgeInsets.fromLTRB(0, 4, isMedia ? 5 : 1, isMedia ? 2 : 0),
         child: Align(alignment: Alignment.bottomRight, child: meta),
       ));
     }
 
     // Outbound interactive buttons render like WhatsApp's under-bubble CTAs.
     if (m.contentType == 'interactive' && out && m.interactiveOptions.isNotEmpty) {
-      children.add(const SizedBox(height: 6));
+      children.add(const SizedBox(height: 4));
       for (final o in m.interactiveOptions) {
         children.add(Container(
           margin: const EdgeInsets.only(top: 4),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.5),
+            color: cc.outInset,
             borderRadius: BorderRadius.circular(10),
           ),
           alignment: Alignment.center,
           child: Text(o,
-              style: const TextStyle(
-                  color: Fmt.blue, fontWeight: FontWeight.w600, fontSize: 13.5)),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  color: cc.outText,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13.5)),
         ));
       }
     }
 
     Widget bubble = Container(
-      constraints: BoxConstraints(maxWidth: maxW, minWidth: 64),
+      constraints: BoxConstraints(
+          maxWidth: isMedia ? math.min(maxW, kMediaWidth + 8) : maxW,
+          minWidth: 64),
       padding: isMedia
           ? const EdgeInsets.all(4)
-          : const EdgeInsets.fromLTRB(11, 7, 9, 6),
+          : const EdgeInsets.fromLTRB(12, 8, 10, 7),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 2,
+            color: Fmt.ink.withValues(alpha: 0.07),
+            blurRadius: 3,
             offset: const Offset(0, 1),
           ),
         ],
@@ -232,33 +281,33 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
-  Widget _label(String text, Color color, {IconData? icon}) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.13),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[
-            Icon(icon, size: 11, color: color),
-            const SizedBox(width: 3),
-          ],
-          Text(text,
-              style: TextStyle(
-                  fontSize: 10.5, fontWeight: FontWeight.w600, color: color)),
-        ]),
-      );
+  Widget _label(BuildContext context, String text, IconData icon, bool out) {
+    final cc = ChatColors.of(context);
+    final c = out ? cc.outMeta : cc.meta;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 13, color: c),
+      const SizedBox(width: 4),
+      Text(text,
+          style: TextStyle(
+              fontSize: 11.5, fontWeight: FontWeight.w500, color: c)),
+    ]);
+  }
 }
 
 class _Meta extends StatelessWidget {
   final Message message;
-  const _Meta({required this.message});
+  final bool onPhoto;
+  const _Meta({required this.message, this.onPhoto = false});
 
   @override
   Widget build(BuildContext context) {
     final cc = ChatColors.of(context);
     final out = message.outgoing;
-    final color = out ? cc.outMeta : cc.meta;
+    final color = onPhoto
+        ? Colors.white
+        : out
+            ? cc.outMeta
+            : cc.meta;
     Widget? tick;
     if (out) {
       switch (message.status) {
@@ -276,13 +325,14 @@ class _Meta extends StatelessWidget {
               size: 15, color: Fmt.readTick);
           break;
         case 'failed':
-          tick = const Icon(Icons.error_rounded, size: 14, color: Fmt.coral);
+          tick = const Icon(Icons.error_rounded,
+              size: 15, color: Color(0xFFFFB4B6));
           break;
       }
     }
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Text(bubbleTime(message.createdAt),
-          style: TextStyle(fontSize: 10.5, color: color)),
+          style: TextStyle(fontSize: 11, height: 1.2, color: color)),
       if (tick != null) ...[const SizedBox(width: 3), tick],
     ]);
   }
@@ -297,51 +347,56 @@ class _ReplyQuote extends StatelessWidget {
   Widget build(BuildContext context) {
     final cc = ChatColors.of(context);
     final m = message;
-    final who = m == null ? '' : (m.outgoing ? 'You' : 'Customer');
-    final accent = m == null || m.outgoing ? Fmt.blue : Fmt.orange;
-    return Container(
-      decoration: BoxDecoration(
-        color: (outgoing ? Colors.white : cc.subtle)
-            .withValues(alpha: outgoing ? 0.5 : 1),
-        borderRadius: BorderRadius.circular(9),
-        border: Border(left: BorderSide(color: accent, width: 3.5)),
-      ),
-      padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (who.isNotEmpty)
-            Text(who,
-                style: TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.w600, color: accent)),
-          Text(
-            m == null ? 'Original message' : quotePreview(m),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12.5, color: cc.meta),
-          ),
-        ],
+    final who = m == null ? '' : (m.outgoing ? 'Aap' : 'Customer');
+    final accent = outgoing ? Colors.white : Fmt.orange;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(9),
+      child: Container(
+        decoration: BoxDecoration(
+          color: outgoing ? cc.outInset : cc.subtle,
+          border: Border(left: BorderSide(color: accent, width: 3.5)),
+        ),
+        padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (who.isNotEmpty)
+              Text(who,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: outgoing ? cc.outText : cc.accentText)),
+            Text(
+              m == null ? 'Purana message' : quotePreview(m),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 12.5, color: outgoing ? cc.outMeta : cc.meta),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
+/// One line describing a message, for quotes and the reply bar.
 String quotePreview(Message m) {
-  final t = (m.contentText ?? '').trim();
+  final t = m.displayText;
   switch (m.contentType) {
     case 'image':
-      return t.isEmpty ? '📷 Photo' : '📷 $t';
+      return t.isEmpty ? 'Photo' : 'Photo: $t';
     case 'video':
-      return t.isEmpty ? '🎥 Video' : '🎥 $t';
+      return t.isEmpty ? 'Video' : 'Video: $t';
     case 'audio':
-      return '🎤 Voice message';
+      return 'Voice message';
     case 'document':
-      return '📄 ${t.isEmpty ? 'Document' : t}';
+      return t.isEmpty ? 'Document' : t;
     case 'location':
-      return '📍 Location';
+      return 'Location';
     default:
-      return t.isEmpty ? 'Message' : t;
+      return t.isEmpty ? (m.note?.title ?? 'Message') : t;
   }
 }
 

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../services/phonebook.dart';
 import '../services/repo.dart';
 import '../services/settings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/phonebook_invite.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -50,100 +52,96 @@ class SettingsScreen extends StatelessWidget {
         : (user?.email ?? 'User');
 
     Widget section(String title, List<Widget> children) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 6, bottom: 8),
-                child: Text(title.toUpperCase(),
+                padding: const EdgeInsets.only(left: 4, bottom: 8),
+                child: Text(title,
                     style: TextStyle(
-                        fontSize: 11.5,
-                        letterSpacing: 0.8,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         color: cc.meta)),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: cs.outlineVariant),
-                ),
+              Material(
+                color: cs.surfaceContainer,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
                 child: Column(children: children),
               ),
             ],
           ),
         );
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListenableBuilder(
-          listenable: AppSettings.instance,
-          builder: (context, _) => ListView(
+    final book = Phonebook.instance;
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppSettings.instance, book]),
+      builder: (context, _) => SheetPage(
+        sheetColor: cc.page,
+        header: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+          child: Row(children: [
+            ContactAvatar(
+                name: name,
+                url: p?.avatarUrl,
+                seed: user?.id ?? name,
+                size: 56),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 19,
+                          height: 1.3,
+                          fontWeight: FontWeight.w600)),
+                  Text(p?.email ?? user?.email ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: cc.headerMuted, fontSize: 13.5)),
+                ],
+              ),
+            ),
+            if ((p?.role ?? '').isNotEmpty) ...[
+              const SizedBox(width: 10),
+              Text(p!.role![0].toUpperCase() + p.role!.substring(1),
+                  style: const TextStyle(
+                      color: Fmt.orangeF,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600)),
+            ],
+          ]),
+        ),
+        body: ListView(
             padding: const EdgeInsets.only(bottom: 30),
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 18, 20, 4),
-                child: Text('Settings',
-                    style:
-                        TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Fmt.blue, Fmt.blueDeep],
-                    ),
+              section('Phone ke contacts', [
+                if (book.granted)
+                  SwitchListTile(
+                    value: book.active,
+                    onChanged: book.setEnabled,
+                    title: const Text('Phone mein saved naam dikhayein'),
+                    subtitle: Text(
+                        '${book.size} numbers mile. Ye naam sirf is phone par rehte hain.',
+                        style: TextStyle(fontSize: 13, color: cc.meta)),
+                  )
+                else
+                  ListTile(
+                    title: const Text('Contacts ka access dein'),
+                    subtitle: Text(
+                        'Chats mein wahi naam dikhega jo phone mein saved hai',
+                        style: TextStyle(fontSize: 13, color: cc.meta)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => askForPhonebook(context),
                   ),
-                  child: Row(children: [
-                    ContactAvatar(
-                        name: name,
-                        url: p?.avatarUrl,
-                        seed: user?.id ?? name,
-                        size: 54),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name,
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w600)),
-                          Text(user?.email ?? '',
-                              style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.8),
-                                  fontSize: 13)),
-                        ],
-                      ),
-                    ),
-                    if (p?.role != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Fmt.orange,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          p!.role![0].toUpperCase() + p.role!.substring(1),
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                  ]),
-                ),
-              ),
-              section('Appearance', [
+              ]),
+              section('Theme', [
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: SizedBox(
@@ -171,9 +169,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ]),
-              section('Connection', [
+              section('Server', [
                 ListTile(
-                  leading: const Icon(Icons.dns_outlined),
                   title: const Text('Web app URL'),
                   subtitle: Text(
                     AppSettings.instance.hasApiBase
@@ -189,7 +186,6 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const Divider(indent: 16, endIndent: 16),
                 ListTile(
-                  leading: const Icon(Icons.open_in_browser_rounded),
                   title: const Text('Full dashboard kholein'),
                   subtitle: Text('Broadcasts, flows, pipelines, settings',
                       style: TextStyle(color: cc.meta)),
@@ -203,7 +199,6 @@ class SettingsScreen extends StatelessWidget {
               ]),
               section('Account', [
                 ListTile(
-                  leading: const Icon(Icons.logout_rounded, color: Fmt.coral),
                   title: const Text('Logout',
                       style: TextStyle(color: Fmt.coral)),
                   onTap: () async {
@@ -232,11 +227,10 @@ class SettingsScreen extends StatelessWidget {
               const Center(child: FmtLogo(size: 20)),
               const SizedBox(height: 6),
               Center(
-                child: Text('Version 1.0.0',
+                child: Text('Version 1.1.0',
                     style: TextStyle(fontSize: 12, color: cc.meta)),
               ),
             ],
-          ),
         ),
       ),
     );

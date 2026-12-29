@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../services/phonebook.dart';
 import '../services/repo.dart';
 import '../theme.dart';
 import 'chats.dart';
@@ -28,6 +29,8 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     _refreshUnread();
+    Phonebook.instance.start();
+    if (!Repo.live) return;
     _channel = Supabase.instance.client
         .channel('home-unread')
         .onPostgresChanges(
@@ -67,7 +70,12 @@ class _HomeShellState extends State<HomeShell> {
           index: _tab,
           children: const [ChatsScreen(), ContactsScreen(), SettingsScreen()],
         ),
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+                top: BorderSide(color: ChatColors.of(context).divider)),
+          ),
+          child: NavigationBar(
           selectedIndex: _tab,
           onDestinationSelected: (i) => setState(() => _tab = i),
           destinations: [
@@ -77,6 +85,7 @@ class _HomeShellState extends State<HomeShell> {
                 builder: (_, n, __) => Badge(
                   isLabelVisible: n > 0,
                   backgroundColor: Fmt.orange,
+                  textColor: Fmt.ink,
                   label: Text(n > 99 ? '99+' : '$n'),
                   child: const Icon(Icons.chat_bubble_outline_rounded),
                 ),
@@ -86,6 +95,7 @@ class _HomeShellState extends State<HomeShell> {
                 builder: (_, n, __) => Badge(
                   isLabelVisible: n > 0,
                   backgroundColor: Fmt.orange,
+                  textColor: Fmt.ink,
                   label: Text(n > 99 ? '99+' : '$n'),
                   child: const Icon(Icons.chat_bubble_rounded),
                 ),
@@ -103,7 +113,7 @@ class _HomeShellState extends State<HomeShell> {
               label: 'Settings',
             ),
           ],
-        ),
+        )),
       ),
     );
   }

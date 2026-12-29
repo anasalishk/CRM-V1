@@ -1,6 +1,9 @@
 // Plain data classes mirroring the Supabase tables the web app uses
 // (see src/types/index.ts in the CRM-V1 repo).
 
+import 'services/phonebook.dart';
+import 'util/placeholder.dart';
+
 DateTime? _date(dynamic v) =>
     v == null ? null : DateTime.tryParse(v.toString())?.toLocal();
 
@@ -38,9 +41,21 @@ class Contact {
     this.tags = const [],
   });
 
-  String get displayName {
+  /// Name this number is saved under in the phone's own contacts.
+  String? get savedName => Phonebook.instance.nameFor(phone);
+
+  /// Name stored in the CRM. Use this one for anything a customer will see,
+  /// such as template variables — a saved name can be a private nickname.
+  String? get crmName {
     final n = name?.trim();
-    if (n != null && n.isNotEmpty) return n;
+    return n == null || n.isEmpty ? null : n;
+  }
+
+  bool get hasName => savedName != null || crmName != null;
+
+  String get displayName {
+    final n = savedName ?? crmName;
+    if (n != null) return n;
     if (phone.isNotEmpty) return prettyPhone;
     if (waUsername != null && waUsername!.isNotEmpty) return '@$waUsername';
     return 'Unknown';
@@ -193,6 +208,12 @@ class Message {
 
   bool get outgoing => senderType != 'customer';
   bool get isTemp => id.startsWith('temp-');
+
+  /// Set when the CRM only got a stand-in such as "[contacts]", not content.
+  ContentNote? get note => noteFor(contentText);
+
+  /// Text a person actually wrote; never a stand-in.
+  String get displayText => note == null ? (contentText ?? '').trim() : '';
 
   factory Message.fromJson(Map<String, dynamic> j) {
     final options = <String>[];

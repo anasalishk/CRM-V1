@@ -4,11 +4,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config.dart';
 import '../models.dart';
+import '../util/phone.dart';
+import 'phonebook.dart';
 
 /// All direct Supabase reads/writes. RLS scopes everything to the
 /// signed-in member's account, exactly like the web dashboard.
 class Repo {
   static SupabaseClient get sb => Supabase.instance.client;
+
+  /// Off only in tests, where there is no realtime server to talk to.
+  static bool live = true;
 
   static const conversationSelect =
       '*, contact:contacts(*, contact_tags(tags(*)))';
@@ -65,7 +70,11 @@ class Repo {
     final safe = term.replaceAll(RegExp(r'[,()%*]'), ' ').trim();
     if (safe.isEmpty) return [];
     final digits = safe.replaceAll(RegExp(r'[^0-9]'), '');
-    final ors = <String>['name.ilike.*$safe*', 'company.ilike.*$safe*'];
+    final ors = <String>[
+      'name.ilike.*$safe*',
+      'company.ilike.*$safe*',
+      ..._savedNameFilters(term),
+    ];
     if (digits.length >= 3) ors.add('phone.ilike.*$digits*');
     final rows = await sb
         .from('contacts')
@@ -74,6 +83,12 @@ class Repo {
         .limit(80);
     return rows.map<String>((r) => r['id'] as String).toList();
   }
+
+  /// The database doesn't know the names saved on this phone, so a search for
+  /// one of them becomes a search for its numbers.
+  static Iterable<String> _savedNameFilters(String term) => Phonebook.instance
+      .numbersMatching(term)
+      .map((n) => 'phone.ilike.*${phoneTail(n)}*');
 
   static Future<Conversation?> conversationById(String id) async {
     final row = await sb
@@ -172,13 +187,32 @@ class Repo {
       final ors = <String>[
         'name.ilike.*$term*',
         'company.ilike.*$term*',
-        'email.ilike.*$term*'
+        'email.ilike.*$term*',
+        ..._savedNameFilters(search),
       ];
       if (digits.length >= 3) ors.add('phone.ilike.*$digits*');
       q = q.or(ors.join(','));
     }
     final rows = await q.order('name', ascending: true).range(from, to);
     return rows.map<Contact>((r) => Contact.fromJson(r)).toList();
+  }
+
+  /// Every contact, for the A–Z list. Stops at [cap]; the flag says whether
+  /// that was all of them.
+  static Future<(List<Contact>, bool complete)> allContacts(
+      {int cap = 5000}) async {
+    const page = 1000; // PostgREST returns at most this many rows
+    final out = <Contact>[];
+    while (out.length < cap) {
+      final rows = await sb
+          .from('contacts')
+          .select('*, contact_tags(tags(*))')
+          .order('id', ascending: true)
+          .range(out.length, out.length + page - 1);
+      out.addAll(rows.map<Contact>((r) => Contact.fromJson(r)));
+      if (rows.length < page) return (out, true);
+    }
+    return (out, false);
   }
 
   static Future<List<MessageTemplate>> approvedTemplates() async {

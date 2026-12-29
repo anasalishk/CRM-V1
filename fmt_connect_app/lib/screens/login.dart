@@ -51,72 +51,55 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    _server.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
-      body: Stack(children: [
-        // Brand glow
-        Positioned(
-          top: -140,
-          right: -120,
-          child: Container(
-            width: 340,
-            height: 340,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [
-                Fmt.blue.withValues(alpha: dark ? 0.35 : 0.18),
-                Fmt.blue.withValues(alpha: 0),
-              ]),
+    final cc = ChatColors.of(context);
+    return AnnotatedRegion(
+      value: overlayStyle(Theme.of(context).brightness),
+      child: Scaffold(
+        backgroundColor: cc.header,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Flexible(
+              flex: 3,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(children: [
+                    const FmtLogo(size: 46, onDark: true),
+                    const SizedBox(height: 18),
+                    Text('Saari WhatsApp chats, ek inbox mein',
+                        style: TextStyle(color: cc.headerMuted, fontSize: 14)),
+                  ]),
+                ),
+              ),
             ),
-          ),
-        ),
-        Positioned(
-          bottom: -120,
-          left: -100,
-          child: Container(
-            width: 300,
-            height: 300,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [
-                Fmt.orange.withValues(alpha: dark ? 0.25 : 0.16),
-                Fmt.orange.withValues(alpha: 0),
-              ]),
-            ),
-          ),
-        ),
-        SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 30),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Center(child: FmtLogo(size: 40)),
-                    const SizedBox(height: 14),
-                    Text(
-                      'Saari WhatsApp chats, ek inbox mein',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: cs.onSurface.withValues(alpha: 0.6),
-                          fontSize: 14),
-                    ),
-                    const SizedBox(height: 40),
-                    Text('Sign in',
+            Expanded(
+              flex: 5,
+              child: ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(26)),
+                child: Material(
+                  color: cc.sheet,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                    const Text('Login',
                         style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSurface)),
-                    const SizedBox(height: 4),
-                    Text('Apne FMT Connect account se login karein',
-                        style: TextStyle(
-                            fontSize: 13.5,
-                            color: cs.onSurface.withValues(alpha: 0.6))),
-                    const SizedBox(height: 22),
+                            fontSize: 23, fontWeight: FontWeight.w600)),
+                    Text('Wahi email aur password jo web dashboard par hai',
+                        style: TextStyle(fontSize: 13.5, color: cc.meta)),
+                    const SizedBox(height: 20),
                     TextField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
@@ -191,21 +174,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           : const Text('Login'),
                     ),
                     const SizedBox(height: 8),
-                    TextButton.icon(
+                    TextButton(
                       onPressed: () =>
                           setState(() => _showServer = !_showServer),
-                      icon: const Icon(Icons.tune_rounded, size: 18),
-                      label: Text(_showServer
-                          ? 'Server settings chhupayein'
-                          : 'Server settings'),
+                      child: Text(_showServer
+                          ? 'Server ka URL chhupayein'
+                          : 'Server ka URL badlein'),
                     ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+          ]),
         ),
-      ]),
+      ),
     );
   }
 }

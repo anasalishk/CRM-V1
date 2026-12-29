@@ -7,10 +7,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config.dart';
 import 'screens/home.dart';
 import 'screens/login.dart';
+import 'services/media_cache.dart';
 import 'services/repo.dart';
 import 'services/settings.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
+import 'widgets/media.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -65,7 +67,13 @@ class _AuthGateState extends State<AuthGate> {
           _signedIn = now;
           _profileReady = false;
         });
-        if (now) _loadProfile();
+        if (now) {
+          _loadProfile();
+        } else {
+          Repo.profile = null;
+          ImageBubble.forgetAll();
+          MediaCache.clear();
+        }
       }
     });
   }
@@ -105,18 +113,22 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const FmtLogo(size: 34),
-          const SizedBox(height: 28),
-          SizedBox(
-            width: 26,
-            height: 26,
-            child: CircularProgressIndicator(
-                strokeWidth: 2.6, color: Theme.of(context).colorScheme.primary),
-          ),
-        ]),
+    return AnnotatedRegion(
+      value: overlayStyle(Theme.of(context).brightness),
+      child: Scaffold(
+        backgroundColor: ChatColors.of(context).header,
+        body: const Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            FmtLogo(size: 38, onDark: true),
+            SizedBox(height: 32),
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2.4, color: Fmt.orangeF),
+            ),
+          ]),
+        ),
       ),
     );
   }
